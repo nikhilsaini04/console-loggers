@@ -6,7 +6,7 @@ A static website for the NIU coding club. It runs on **GitHub Pages** (free host
 |---|---|---|
 | Home | `index.html` | About the club, weekly routine, batches, rules, FAQ |
 | DSA Sheet | `dsa.html` | 21-step DSA sheet with tick boxes, stars and notes |
-| Practice | `practice.html` | 38 tracked sheets: 13 languages, OS, DBMS, networks, cloud, Java stack, domains, aptitude (with answers), OOPs, HR and system design |
+| Practice | `practice.html` | 38 tracked sheets: 13 languages, OS, DBMS, networks, cloud, Java stack, domains, aptitude (multiple choice), OOPs, HR and system design |
 | Tech Map | `tech.html` | Technologies by area, in learning order |
 | Interview Guide | `interview.html` | Rounds, techniques, body language, dress code, checklist |
 | Instructor | `instructor.html` | Your profile |
