@@ -8,6 +8,8 @@ mountLayout();
 const $ = id => document.getElementById(id);
 const LV = { B: "Basic", I: "Intermediate", A: "Advanced" };
 let P = { d: {} }, canEdit = false;
+// Multiple-choice picks for this visit (item ID → option index). Not saved; ticks are.
+const picks = {};
 let active = (location.hash || "").slice(1);
 if (!LANGS.some(L => L.id === active)) active = "java";
 
@@ -40,9 +42,10 @@ function renderLang() {
       <div class="big"><span class="n">${done}</span><span class="of">of ${L.list.length} done</span><span class="pct">${Math.round(done / L.list.length * 100)}%</span></div>
       <div class="stack-bar"><i class="c" style="width:${done / L.list.length * 100}%"></i></div>
     </div>
+    ${L.mcq ? scoreBar(L) : ""}
     <div class="step${L.id === "apt-pseudo" ? " code-sheet" : ""}"><ul class="rows" style="border-top:0">
-      <li class="row-head np" aria-hidden="true"><span>status</span><span>${L.group === "Languages" ? "exercise" : "question"}</span><span>${L.rows.some(r => r.ans) ? "answer" : "level"}</span></li>
-      ${L.rows.map(it => it.sub ? `<li class="sub">${esc(it.sub)}</li>` : `
+      <li class="row-head np" aria-hidden="true"><span>status</span><span>${L.group === "Languages" ? "exercise" : "question"}</span><span>${L.mcq || !L.rows.some(r => r.ans) ? "level" : "answer"}</span></li>
+      ${L.rows.map(it => it.sub ? `<li class="sub">${esc(it.sub)}</li>` : it.opts ? mcqRow(it) : `
         <li class="row np${P.d[it.id] ? " done" : ""}" data-id="${it.id}">
           <label class="chk"><input type="checkbox" ${P.d[it.id] ? "checked" : ""} ${canEdit ? "" : "disabled"} aria-label="Done: ${esc(it.t)}"><span></span></label>
           <div class="row-main"><span class="title">${esc(it.t)}</span>${it.ans ? `<div class="answer" hidden><b>Answer:</b> ${esc(it.ans)}</div>` : ""}</div>
@@ -51,12 +54,51 @@ function renderLang() {
     </ul></div>`;
 }
 
+// One multiple-choice question: four options, then right/wrong feedback and the explanation.
+function mcqRow(it) {
+  const pick = picks[it.id], answered = pick !== undefined, right = pick === it.correct;
+  const q = it.t.replace(/ Answer with: .*$/, "");
+  return `<li class="row np mcq${P.d[it.id] ? " done" : ""}" data-id="${it.id}">
+    <label class="chk"><input type="checkbox" ${P.d[it.id] ? "checked" : ""} ${canEdit ? "" : "disabled"} aria-label="Done: ${esc(q)}"><span></span></label>
+    <div class="row-main"><span class="title">${esc(q)}</span>
+      <div class="mcq-opts" role="group" aria-label="Options">${it.opts.map((o, i) => {
+        const cls = !answered ? "" : i === it.correct ? " right" : i === pick ? " wrong" : " dim";
+        return `<button type="button" class="mcq-opt${cls}" data-i="${i}" ${answered ? "disabled" : ""} aria-pressed="${i === pick}"><span class="key">${"ABCDE"[i]}</span><span>${esc(o)}</span></button>`;
+      }).join("")}</div>
+      <div class="mcq-fb" aria-live="polite">${answered ? `<div class="answer ${right ? "ok" : "no"}"><b>${right ? "Correct." : "Not quite."}</b> ${right ? "" : `The answer is ${esc(it.opts[it.correct])}.`}${it.why ? ` <span class="muted">${esc(it.why)}</span>` : ""}
+        <button type="button" class="linkbtn mcq-retry">Try again</button></div>` : ""}</div>
+    </div>
+    <span class="pill ${it.d}">${LV[it.d]}</span>
+  </li>`;
+}
+function scoreBar(L) {
+  const ans = L.list.filter(it => picks[it.id] !== undefined), ok = ans.filter(it => picks[it.id] === it.correct).length;
+  return `<div class="mcq-score" role="status"><span>${ans.length ? `This visit: <b>${ok}</b> correct of <b>${ans.length}</b> answered` : "Pick an option to check your answer. Correct answers tick the question for you."}</span>${ans.length ? `<button type="button" class="linkbtn mcq-reset">Clear answers</button>` : ""}</div>`;
+}
+function onPick(row, i) {
+  const L = LANGS.find(x => x.id === active), it = L.list.find(x => x.id === row.dataset.id);
+  picks[it.id] = i;
+  const tick = i === it.correct && canEdit && !P.d[it.id];
+  if (tick) { P.d[it.id] = Date.now(); const u = currentUser(); u.progress.practice = P; queueSave(counts(u.progress)); renderTabs(); renderLang(); }
+  else { row.outerHTML = mcqRow(it); $("langPanel").querySelector(".mcq-score").outerHTML = scoreBar(L); }
+  $("langPanel").querySelector(`.row[data-id="${it.id}"] .mcq-retry`)?.focus({ preventScroll: true });
+  if (tick && L.list.every(x => P.d[x.id])) { confetti(); toast(`${L.name} sheet complete`); }
+}
+
 $("langTabs").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   active = b.dataset.id; history.replaceState(null, "", "#" + active); renderTabs(); renderLang();
   const top = $("langPanel").getBoundingClientRect().top; if (top < 0 || top > innerHeight * 0.6) $("langPanel").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 $("langPanel").addEventListener("click", e => {
+  const opt = e.target.closest(".mcq-opt");
+  if (opt) { onPick(opt.closest(".row"), +opt.dataset.i); return; }
+  if (e.target.closest(".mcq-retry")) {
+    const row = e.target.closest(".row"), L = LANGS.find(x => x.id === active), it = L.list.find(x => x.id === row.dataset.id);
+    delete picks[it.id]; row.outerHTML = mcqRow(it); $("langPanel").querySelector(".mcq-score").outerHTML = scoreBar(L);
+    $("langPanel").querySelector(`.row[data-id="${it.id}"] .mcq-opt`)?.focus({ preventScroll: true }); return;
+  }
+  if (e.target.closest(".mcq-reset")) { LANGS.find(x => x.id === active).list.forEach(it => delete picks[it.id]); renderLang(); return; }
   const b = e.target.closest(".ans-btn"); if (!b) return;
   const a = b.closest(".row").querySelector(".answer"); a.hidden = !a.hidden;
   b.setAttribute("aria-expanded", !a.hidden); b.textContent = a.hidden ? "Show answer" : "Hide answer";

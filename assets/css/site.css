@@ -988,3 +988,24 @@ h1.snake,h2.snake,h3.snake{letter-spacing:-.025em}
 .tabs-nav a[aria-current="page"]{font-weight:600}
 .topbar .auth-slot .btn{font-family:inherit;text-transform:none;letter-spacing:0}
 .demo-banner b{font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+
+/* Multiple-choice aptitude questions */
+.mcq-score{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:14px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.mcq-score b{color:var(--accent);font-family:var(--mono)}
+.row.mcq{align-items:start;padding-block:12px}
+.row.mcq .chk,.row.mcq .pill{margin-top:2px}
+.row.mcq.done .title{text-decoration:none;color:var(--ink)}
+.mcq-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+.mcq-opt{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;padding:8px 10px;border-radius:9px;cursor:pointer;min-width:0;transition:border-color .15s,background .15s}
+.mcq-opt span:last-child{min-width:0;overflow-wrap:anywhere}
+.mcq-opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.mcq-opt:disabled{cursor:default}
+.mcq-opt .key{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--surface-2);color:var(--muted);font-family:var(--mono);font-size:11px;font-weight:700}
+.mcq-opt.right{border-color:var(--ok);background:var(--ok-bg)} .mcq-opt.right .key{background:var(--ok);color:var(--on-accent)}
+.mcq-opt.wrong{border-color:var(--err);background:var(--err-bg)} .mcq-opt.wrong .key{background:var(--err);color:var(--on-accent)}
+.mcq-opt.dim{opacity:.55}
+.mcq-fb .answer{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.mcq-fb .answer.no{background:var(--err-bg);border-color:rgb(255 138 122 / .3)} .mcq-fb .answer.no b{color:var(--err)}
+.mcq-fb .mcq-retry{margin-left:auto;font-size:13px}
+.code-sheet .mcq-opt{font-family:var(--mono);font-size:12.5px}
+@media (max-width:520px){.mcq-opts{grid-template-columns:minmax(0,1fr)}}
