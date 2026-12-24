@@ -126,9 +126,10 @@ You set up a contest from LeetCode questions. Students solve and submit on LeetC
 - A question gives full marks if LeetCode accepted it between the start and end time, otherwise zero. LeetCode doesn't share how many test cases passed, so there are no part marks.
 - Equal marks are ranked by who got their last accepted answer earlier. Wrong attempts aren't counted.
 - Only your check gives marks. What a student's own page reports is shown to you as "reported" and carries no marks.
+- “Username not found” or “submissions hidden” next to a student means their marks can't be read. Correct the username with **Change**, or ask them to check their LeetCode privacy settings, then check again.
 - LeetCode shows which account solved a question, not who typed it. For a test that matters, hold it in a lab and make sure each student uses their own account.
 
-**Use your own checker for bigger contests.** The default checker is a free service run by volunteers. It allows about 60 checks an hour per internet connection, and everyone on the campus Wi-Fi may count as one connection. For more than a few students, use your own, which is free:
+**Use your own checker for bigger contests.** The default checker is a free service run by volunteers. It allows about 120 checks an hour per internet connection, and everyone on the campus Wi-Fi may count as one connection. For more than a few students, use your own, which is free:
 1. Sign up at https://dash.cloudflare.com and create a **Worker**.
 2. Replace its code with `tools/leetcode-worker.js` and deploy it.
 3. Put the Worker's address in `LEETCODE_API` in `assets/js/config.js`.

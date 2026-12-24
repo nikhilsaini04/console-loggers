@@ -9,7 +9,7 @@ export const RECENT_LIMIT = 20;   // LeetCode shows only a user's latest 20 acce
 export const canJoin = (contest, uid, year) => contest.years.includes(year) && (!contest.invited?.length || contest.invited.includes(uid));
 
 /* ───────── LeetCode ───────── */
-// Errors carry a kind: "limit" (too many requests), "nouser" or "down".
+// Errors carry a kind: "limit" (too many requests), "nouser", "hidden" or "down".
 const fail = (kind, message) => Object.assign(new Error(message), { kind });
 
 async function call(path) {
@@ -26,12 +26,17 @@ async function call(path) {
 // A user's latest accepted submissions: [{ slug, t }] with t in milliseconds.
 export async function acceptedSubmissions(handle) {
   const d = await call(`/${encodeURIComponent(handle)}/acSubmission?limit=${RECENT_LIMIT}`);
-  if (d?.errors) {
-    if (d.errors.some(e => /not exist/i.test(e.message || ""))) throw fail("nouser", `LeetCode has no user called "${handle}".`);
-    throw fail("down", "The LeetCode checker isn't answering.");
-  }
   if (!Array.isArray(d?.submission)) throw fail("down", "The LeetCode checker isn't answering.");
+  if (!d.submission.length) await explainEmpty(handle);
   return d.submission.map(s => ({ slug: s.titleSlug, t: Number(s.timestamp) * 1000 })).filter(s => s.slug && s.t);
+}
+
+// LeetCode returns the same empty list for a wrong username, a hidden profile and an account with nothing solved.
+async function explainEmpty(handle) {
+  const d = await call(`/${encodeURIComponent(handle)}/solved`);
+  if (d?.errors?.some(e => /not exist/i.test(e.message || ""))) throw fail("nouser", `LeetCode has no user called "${handle}".`);
+  if (d?.solvedProblem == null) throw fail("down", "The LeetCode checker isn't answering.");
+  if (d.solvedProblem > 0) throw fail("hidden", `LeetCode isn't showing any recent submissions for "${handle}".`);
 }
 
 export async function questionDetails(slug) {

@@ -1,6 +1,7 @@
 // Optional: your own LeetCode checker for contests, on Cloudflare's free plan. Setup steps are in README.md.
-// It answers the two requests the website makes, in the same format as the default service:
+// It answers the three requests the website makes, in the same format as the default service:
 //   /USERNAME/acSubmission        latest 20 accepted submissions
+//   /USERNAME/solved              how many questions the account has solved
 //   /select?titleSlug=two-sum     title, difficulty and topics of a question
 
 // Only this website may use the checker from a browser. Change it if the site moves.
@@ -8,6 +9,9 @@ const SITE = "https://nikhilsaini04.github.io";
 
 const ACCEPTED = `query ($username: String!, $limit: Int) {
   recentAcSubmissionList(username: $username, limit: $limit) { title titleSlug timestamp }
+}`;
+const SOLVED = `query ($username: String!) {
+  matchedUser(username: $username) { submitStats { acSubmissionNum { count } } }
 }`;
 const QUESTION = `query ($titleSlug: String!) {
   question(titleSlug: $titleSlug) { title titleSlug difficulty isPaidOnly topicTags { name } }
@@ -37,6 +41,12 @@ export default {
         if (d.errors) return reply({ errors: d.errors });
         const submission = d.data.recentAcSubmissionList || [];
         return reply({ count: submission.length, submission });
+      }
+      const solved = url.pathname.match(/^\/([A-Za-z0-9_.-]{1,40})\/solved$/);
+      if (solved) {
+        const d = await leetcode(SOLVED, { username: solved[1] });
+        if (d.errors) return reply({ errors: d.errors });
+        return reply({ solvedProblem: d.data.matchedUser.submitStats.acSubmissionNum[0].count });
       }
       const slug = url.searchParams.get("titleSlug") || "";
       if (url.pathname === "/select" && /^[a-z0-9-]{1,120}$/.test(slug)) {

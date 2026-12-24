@@ -16,6 +16,8 @@ export const length = c => { const m = Math.round((c.endAt - c.startAt) / 60000)
 export const audience = c => c.invited?.length ? `${c.invited.length} selected student${c.invited.length === 1 ? "" : "s"}` : c.years.join(", ");
 const left = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), d = Math.floor(s / 86400), p = n => String(n).padStart(2, "0"); return (d ? d + "d " : "") + `${p(Math.floor(s % 86400 / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}`; };
 
+const HIDDEN = "LeetCode isn't showing your recent submissions, so they can't be counted. Check the privacy settings on your LeetCode account, and tell your instructor if this message stays.";
+
 let shownFor;
 onUser(async u => {
   const key = u ? u.uid + u.needsVerify + u.noProfile : "";
@@ -59,7 +61,7 @@ async function room(u) {
     main.innerHTML = `<div class="page-head"><p><a href="contests.html">All contests</a></p><h1>${esc(c.title)}</h1></div><div class="alert warn">${c.invited?.length ? "Only students picked by the instructor can join this contest, and you aren't on the list. If that's a mistake, tell your instructor." : `This contest is for ${c.years.map(esc).join(" and ")} students.`}</div>`;
     return;
   }
-  let entry = await db.myEntry(id), questions = [], standings = { rows: [], checkedAt: 0 }, state = stateOf(c), checking = false, message = null, lastCheck = 0;
+  let entry = await db.myEntry(id), hidden = false, questions = [], standings = { rows: [], checkedAt: 0 }, state = stateOf(c), checking = false, message = null, lastCheck = 0;
 
   main.innerHTML = `<div class="page-head"><p><a href="contests.html">All contests</a></p><h1>${esc(c.title)}</h1>
       <p class="lede">${when(c.startAt)} to ${clock(c.endAt)} · ${c.questionCount} question${c.questionCount === 1 ? "" : "s"} · ${c.totalMarks} marks</p>${c.note ? `<p class="contest-note">${esc(c.note)}</p>` : ""}</div>
@@ -88,7 +90,7 @@ async function room(u) {
       if ($("join")) $("join").onsubmit = join;
       return;
     }
-    if (state === "upcoming") $("mine").innerHTML = `<div class="alert ok">You've joined as <b>${esc(entry.handle)}</b>. The questions open here when the contest starts. Log in to LeetCode before then.</div>`;
+    if (state === "upcoming") $("mine").innerHTML = `<div class="alert ok">You've joined as <b>${esc(entry.handle)}</b>. The questions open here when the contest starts. Log in to LeetCode before then.</div>${message ? `<p class="alert ${message.kind}" style="margin-top:12px">${esc(message.text)}</p>` : ""}`;
     else if (state === "live") {
       $("mine").innerHTML = `<div class="notice"><span>Submit on LeetCode as <b>${esc(entry.handle)}</b>, then come back and check.</span><button class="btn btn-primary btn-sm" id="check"${checking ? " disabled" : ""}>${checking ? "Checking…" : "Check my submissions"}</button></div>
         <div role="status">${message ? `<p class="alert ${message.kind}" style="margin-top:12px">${esc(message.text)}</p>` : ""}</div>`;
@@ -131,9 +133,10 @@ async function room(u) {
     try { await acceptedSubmissions(handle); }
     catch (err) {
       if (err.kind === "nouser") { btn.disabled = false; btn.textContent = "Join contest"; return msg("err", err.message + " Check the spelling."); }
+      hidden = err.kind === "hidden";
       // Checker busy or down: let them in. The instructor can correct a wrong username.
     }
-    try { await db.join(id, handle); entry = await db.myEntry(id); drawAll(); toast("You've joined the contest"); }
+    try { await db.join(id, handle); entry = await db.myEntry(id); if (hidden) message = { kind: "warn", text: HIDDEN }; drawAll(); toast("You've joined the contest"); }
     catch (err) { console.error(err); btn.disabled = false; btn.textContent = "Join contest"; msg("err", "Couldn't join. The contest may have ended. Reload and try again."); }
   }
 
@@ -147,7 +150,7 @@ async function room(u) {
       message = fresh ? { kind: "ok", text: `Found ${fresh} new accepted submission${fresh === 1 ? "" : "s"}.` } : { kind: "warn", text: "Nothing new yet. LeetCode can take a minute to show an accepted submission." };
     } catch (e) {
       console.error(e);
-      message = { kind: "warn", text: e.kind === "nouser" ? e.message + " Tell your instructor so they can correct it." : "The checker is busy right now. Your accepted submissions are safe on LeetCode, and your instructor's check will still count them." };
+      message = { kind: "warn", text: e.kind === "hidden" ? HIDDEN : e.kind === "nouser" ? e.message + " Tell your instructor so they can correct it." : "The checker is busy right now. Your accepted submissions are safe on LeetCode, and your instructor's check will still count them." };
     }
     checking = false; if (state === "live") { drawMine(); drawQuestions(); }
   }

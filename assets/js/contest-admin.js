@@ -10,7 +10,7 @@ import { DIFF, DEFAULT_MARKS, acceptedSubmissions, questionDetails, slugFrom, qu
 const $ = id => document.getElementById(id);
 const YEARS = ["1st year", "2nd year", "3rd year"];
 const MAX_QUESTIONS = 10;
-const SHARED_CHECKER = LEETCODE_API.includes("alfa-leetcode-api");   // the default service, about 60 checks an hour
+const SHARED_CHECKER = LEETCODE_API.includes("alfa-leetcode-api");   // the default service, about 120 requests an hour
 let main, db;
 const loadStudents = async () => (await listStudents()).filter(s => !s.example && !INSTRUCTOR_EMAILS.includes(s.email)).sort((a, b) => a.name.localeCompare(b.name));
 
@@ -194,7 +194,7 @@ async function manage(c, questions) {
         ${state === "over" ? `<button class="btn btn-ghost btn-sm" id="final"${running || !rows.length ? " disabled" : ""}>${c.final ? "Mark as not final" : "Publish final results"}</button>` : ""}
         ${state === "live" && !SHARED_CHECKER ? `<label class="remember"><input type="checkbox" id="auto"${timer ? " checked" : ""}>Check every 3 minutes while this page is open</label>` : ""}</div>
       <p class="save-state" id="status" role="status">${esc(status || (standings.checkedAt ? "Last checked " + when(standings.checkedAt) : ""))}</p>
-      ${SHARED_CHECKER && rows.length > 50 ? `<div class="alert warn">The free checker handles about 60 students an hour. For this many, set up your own checker. The README has the steps.</div>` : ""}
+      ${SHARED_CHECKER && rows.length > 50 ? `<div class="alert warn">The free checker allows about 120 requests an hour, shared by everyone on the same Wi-Fi. For this many, set up your own checker. The README has the steps.</div>` : ""}
       ${rows.length ? `<div class="table-wrap"><table class="data"><thead><tr><th>Rank</th><th>Name</th><th>Roll no.</th><th>Year</th><th>LeetCode</th>${questions.map((q, i) => `<th title="${esc(q.title)}">Q${i + 1} (${q.marks})</th>`).join("")}<th>Marks</th></tr></thead><tbody>
         ${rows.map(r => { const claims = entries.find(e => e.uid === r.uid)?.claims || {};
           return `<tr data-uid="${esc(r.uid)}"><td>${r.solved ? r.rank : "—"}</td><td>${esc(r.name)}${issueTag(r)}</td><td>${esc(profile(r.uid).roll)}</td><td>${esc(r.year)}</td><td>${handleCell(r, twice(r.handle))}</td>
@@ -204,7 +204,7 @@ async function manage(c, questions) {
       ${rows.length ? report(rows) : questionList()}`;
     wire();
   }
-  const issueTag = r => ({ nouser: '<span class="tag-unv">username not found</span>', cut: '<span class="tag-unv" title="This student has 20 or more newer accepted submissions, so LeetCode may be hiding earlier ones">may be incomplete</span>' })[r.issue] || (r.checkedAt ? "" : '<span class="tag-unv">not checked</span>');
+  const issueTag = r => ({ nouser: '<span class="tag-unv">username not found</span>', hidden: '<span class="tag-unv" title="This account has solved questions, but LeetCode isn\'t showing its recent submissions">submissions hidden</span>', cut: '<span class="tag-unv" title="This student has 20 or more newer accepted submissions, so LeetCode may be hiding earlier ones">may be incomplete</span>' })[r.issue] || (r.checkedAt ? "" : '<span class="tag-unv">not checked</span>');
   const handleCell = (r, twice) => `<a href="https://leetcode.com/u/${encodeURIComponent(r.handle)}/" target="_blank" rel="noopener">${esc(r.handle)}</a> <button class="linkbtn fine" data-handle${running ? " disabled" : ""}>Change</button>${twice ? '<span class="tag-unv">used twice</span>' : ""}`;
   const questionList = () => `<section class="block"><h2>Questions</h2><div class="table-wrap"><table class="data"><thead><tr><th>#</th><th>Question</th><th>Level</th><th>Topics</th><th>Marks</th></tr></thead><tbody>
     ${questions.map((q, i) => `<tr><td>${i + 1}</td><td><a href="${questionUrl(q.slug)}" target="_blank" rel="noopener">${esc(q.title)}</a></td><td><span class="pill ${q.d}">${DIFF[q.d]}</span></td><td>${esc(q.topics.join(", "))}</td><td>${q.marks}</td></tr>`).join("")}</tbody></table></div></section>`;
@@ -255,7 +255,7 @@ async function manage(c, questions) {
         row.issue = mayBeCut(subs, c) ? "cut" : ""; row.checkedAt = Date.now(); standings.checkedAt = Date.now(); done++;
       } catch (e) {
         if (e.kind === "limit") limited = true;
-        else if (e.kind === "nouser") { row.issue = "nouser"; row.checkedAt = Date.now(); standings.checkedAt = Date.now(); done++; }
+        else if (e.kind === "nouser" || e.kind === "hidden") { row.issue = e.kind; row.checkedAt = Date.now(); standings.checkedAt = Date.now(); done++; }
         else { down++; console.error(e); }
       }
       if ($("status")) $("status").textContent = `Checked ${done} of ${total}`;
@@ -276,7 +276,7 @@ async function manage(c, questions) {
     const rows = rank(standings.rows, questions), a = document.createElement("a");
     const table = [["Rank", "Name", "Roll number", "Year", "Email", "LeetCode username", "Marks", "Out of", "Percent", "Solved", ...questions.map((q, i) => `Q${i + 1} ${q.title} (${q.marks})`), "Finished after (min)", "Status"],
       ...rows.map(r => { const p = profile(r.uid); return [r.solved ? r.rank : "", r.name, p.roll, r.year, p.email, r.handle, r.marks, c.totalMarks, Math.round(r.marks / c.totalMarks * 100), r.solved, ...questions.map(q => r.final[q.slug] ? q.marks : 0), r.last ? minutes(r.last, c) : "",
-        r.issue === "nouser" ? "LeetCode username not found" : r.issue === "cut" ? "May be incomplete" : r.checkedAt ? "Checked" : "Not checked"]; }),
+        r.issue === "nouser" ? "LeetCode username not found" : r.issue === "hidden" ? "Submissions hidden on LeetCode" : r.issue === "cut" ? "May be incomplete" : r.checkedAt ? "Checked" : "Not checked"]; }),
       ...absent().map(s => ["", s.name, s.roll, s.year, s.email, "", "", c.totalMarks, "", "", ...questions.map(() => ""), "", "Did not join"])];
     a.href = URL.createObjectURL(new Blob([csv(table)], { type: "text/csv;charset=utf-8" }));
     a.download = (c.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "contest") + "-marks.csv";
