@@ -5,13 +5,13 @@
 export const HANDLE_RE = /^[A-Za-z0-9_.-]{1,40}$/;
 
 export const PLATFORMS = [
-  { id: "leetcode", name: "LeetCode", short: "LC", color: "#ffd166", auto: "community",
+  { id: "leetcode", name: "LeetCode", auto: "community",
     url: h => `https://leetcode.com/u/${encodeURIComponent(h)}/`, hint: "Your LeetCode username" },
-  { id: "codechef", name: "CodeChef", short: "CC", color: "#a78bfa", auto: null,
+  { id: "codechef", name: "CodeChef", auto: null,
     url: h => `https://www.codechef.com/users/${encodeURIComponent(h)}`, hint: "Your CodeChef username" },
-  { id: "gfg", name: "GeeksforGeeks", short: "GFG", color: "#2cff8f", auto: "community",
+  { id: "gfg", name: "GeeksforGeeks", auto: "community",
     url: h => `https://www.geeksforgeeks.org/user/${encodeURIComponent(h)}/`, hint: "Your GeeksforGeeks username" },
-  { id: "codeforces", name: "Codeforces", short: "CF", color: "#22e6ff", auto: "official",
+  { id: "codeforces", name: "Codeforces", auto: "official",
     url: h => `https://codeforces.com/profile/${encodeURIComponent(h)}`, hint: "Your Codeforces handle" }
 ];
 

@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DSA Sheet · The Console Loggers</title>
+<title>DSA sheet · The Console Loggers</title>
 <meta name="description" content="A 21-step DSA practice sheet with progress tracking for members of The Console Loggers coding club at NIU.">
 <link rel="icon" type="image/png" href="assets/img/logo-64.png">
 <link rel="apple-touch-icon" href="assets/img/logo-160.png">
-<script>document.documentElement.classList.add("fx");setTimeout(function(){if(!document.documentElement.classList.contains("fx-ready")){document.documentElement.classList.remove("fx")}},2500)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Martian+Mono:wght@400;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=Zilla+Slab:wght@600;700&display=swap">
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
 <main class="wrap">
   <div class="page-head">
-    <span class="eyebrow">DSA Sheet</span>
-    <h1>Master DSA, Step by Step</h1>
+    <h1>DSA sheet</h1>
+    <p class="lede">Start at step 1 and work down. Each step assumes you've done the ones before it.</p>
   </div>
 
-  <div class="notice" id="loginNotice" hidden><span>Log in to tick problems and save your progress. You can browse the sheet without an account.</span><a class="btn btn-primary btn-sm" href="login.html?next=dsa.html">Log in</a></div>
+  <div class="notice" id="loginNotice" hidden><span>Anyone can use this sheet. Log in if you want to tick problems and save your progress.</span><a class="btn btn-primary btn-sm" href="login.html?next=dsa.html">Log in</a></div>
   <div class="notice" id="instrNotice" hidden><span>You're signed in with an instructor account. Use the dashboard to see student progress.</span><a class="btn btn-ghost btn-sm" href="dashboard.html">Open dashboard</a></div>
 
   <section class="summary" aria-label="Progress summary" style="margin-top:16px">
@@ -56,7 +56,7 @@
 
   <div class="steps" id="steps"></div>
   <div class="empty" id="empty" hidden>No problems match these filters.</div>
-  <p class="muted" style="font-size:13px;margin-top:20px">Problem links open on LeetCode. Items marked “Concept” are topics to practice on your own, such as patterns, sorting algorithms written by hand, and graph algorithms.</p>
+  <p class="muted" style="font-size:15px;margin-top:20px">Problem links open on LeetCode. The ones marked “Concept” have no link. Write those yourself: patterns, sorting algorithms, graph algorithms and so on.</p>
 </main>
 <script type="module" src="assets/js/dsa.js"></script>
 </body>

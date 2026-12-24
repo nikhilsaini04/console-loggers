@@ -28,7 +28,7 @@ function renderLang() {
   $("langPanel").innerHTML = `
     <div class="lang-head">
       <div style="display:grid;gap:8px">
-        <span class="tag info">${esc(L.tag)}</span>
+        <span class="tag">${esc(L.tag)}</span>
         <h2>${esc(L.name)} ${L.group === "Languages" ? "practice sheet" : L.group === "Interview prep" || L.group === "Aptitude" ? "questions" : "tracker"}</h2>
         <p class="muted" style="max-width:62ch">${esc(L.blurb)}</p>
       </div>
@@ -37,14 +37,14 @@ function renderLang() {
         <div class="reflinks">${L.links.length ? "" : '<span class="muted">Practice daily with a timer.</span>'}${L.links.map(([t, h]) => `<a href="${h}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div>
       </div>
     </div>
-    <div class="level-key"><span class="pill B">Basic</span><span class="pill I">Intermediate</span><span class="pill A">Advanced</span><span class="muted">Each topic runs from basic to advanced.</span></div>
+    <div class="level-key"><span class="pill B">Basic</span><span class="pill I">Intermediate</span><span class="pill A">Advanced</span></div>
     <div class="summary" style="grid-template-columns:minmax(0,1fr)">
       <div class="big"><span class="n">${done}</span><span class="of">of ${L.list.length} done</span><span class="pct">${Math.round(done / L.list.length * 100)}%</span></div>
       <div class="stack-bar"><i class="c" style="width:${done / L.list.length * 100}%"></i></div>
     </div>
     ${L.mcq ? scoreBar(L) : ""}
     <div class="step${L.id === "apt-pseudo" ? " code-sheet" : ""}"><ul class="rows" style="border-top:0">
-      <li class="row-head np" aria-hidden="true"><span>status</span><span>${L.group === "Languages" ? "exercise" : "question"}</span><span>${L.mcq || !L.rows.some(r => r.ans) ? "level" : "answer"}</span></li>
+      <li class="row-head np" aria-hidden="true"><span>Done</span><span>${L.group === "Languages" ? "Exercise" : "Question"}</span><span>${L.mcq || !L.rows.some(r => r.ans) ? "Level" : "Answer"}</span></li>
       ${L.rows.map(it => it.sub ? `<li class="sub">${esc(it.sub)}</li>` : it.opts ? mcqRow(it) : `
         <li class="row np${P.d[it.id] ? " done" : ""}" data-id="${it.id}">
           <label class="chk"><input type="checkbox" ${P.d[it.id] ? "checked" : ""} ${canEdit ? "" : "disabled"} aria-label="Done: ${esc(it.t)}"><span></span></label>
@@ -114,10 +114,9 @@ $("langPanel").addEventListener("change", e => {
 });
 
 $("trackList").innerHTML = TRACKS.map(t => `<div class="card track-row" id="track-${t.id}">
-  <span class="label" style="writing-mode:initial;color:var(--gold)">${esc(t.id.toUpperCase())}</span>
   <div style="display:grid;gap:6px"><h3>${esc(t.name)}</h3><p>${esc(t.blurb)}</p></div>
   <div style="display:grid;gap:10px"><ul>${t.roadmap.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
-    <div class="reflinks">${t.links.map(([n, h]) => `<a href="${h}" target="_blank" rel="noopener">${esc(n)} →</a>`).join("")}</div></div>
+    <div class="reflinks">${t.links.map(([n, h]) => `<a href="${h}" target="_blank" rel="noopener">${esc(n)}</a>`).join("")}</div></div>
 </div>`).join("");
 if (location.hash === "#tracks") setTimeout(() => document.getElementById("tracks").scrollIntoView(), 50);
 $("resources").innerHTML = RESOURCES.map(g => `<div class="card"><h3>${esc(g.name)}</h3><div class="res-list">${g.items.map(([n, h, d]) =>

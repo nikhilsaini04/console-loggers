@@ -12,10 +12,8 @@ if (mode === "demo") { $("codeField").hidden = true; $("suCode").required = fals
 
 function show(kind, text) {
   const m = $("msg"); m.className = "alert " + kind; m.textContent = text; m.hidden = false;
-  if (kind === "err") { const card = document.querySelector(".auth-card"); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); }
 }
 
-/* Tabs with a sliding highlight */
 /* Which panel the card shows: the normal log in / sign up tabs, "verify your email", or "finish your profile" */
 let stage = "auth";
 function setStage(st, u) {
@@ -27,7 +25,7 @@ function setStage(st, u) {
   $("msg").hidden = true;
   if (st === "verify") {
     $("formTitle").textContent = "Verify your email";
-    $("formSub").textContent = "One quick step before you start tracking.";
+    $("formSub").textContent = "You need to do this once before we can save your progress.";
     $("vfEmail").textContent = u.email; $("vfDemo").hidden = mode !== "demo";
   } else if (st === "profile") {
     $("formTitle").textContent = "Finish signing up";
@@ -42,10 +40,9 @@ async function leave() { await signOut(); setStage("auth"); }
 function tab(which) {
   const login = which === "login";
   $("tabLogin").setAttribute("aria-selected", login); $("tabSignup").setAttribute("aria-selected", !login);
-  document.querySelector(".seg").classList.toggle("right", !login);
   $("loginForm").hidden = !login; $("signupForm").hidden = login; $("msg").hidden = true;
   $("formTitle").textContent = login ? "Log in" : "Create your account";
-  $("formSub").textContent = login ? "Enter your club account details." : (mode === "demo" ? "Fill in your details to join." : "You'll need the join code from your instructor.");
+  $("formSub").textContent = login ? "Use the email you signed up with." : (mode === "demo" ? "Fill in your details to join." : "You'll need the join code from your instructor.");
   (login ? $("liEmail") : $("suName")).focus({ preventScroll: true });
 }
 $("tabLogin").onclick = () => tab("login");
@@ -80,7 +77,7 @@ async function busy(btn, fn) {
   btn.disabled = true; btn.classList.add("loading");
   try { await fn(); } catch (e) { show("err", e.message); } finally { btn.disabled = false; btn.classList.remove("loading"); }
 }
-function success(btn) { btn.classList.add("done"); btn.querySelector(".btn-label").textContent = "Welcome!"; }
+function success(btn) { btn.querySelector(".btn-label").textContent = "Logging you in…"; }
 
 $("loginForm").addEventListener("submit", e => {
   e.preventDefault();
@@ -134,30 +131,6 @@ $("signupForm").addEventListener("submit", e => {
   signingUp = true;
   busy($("suBtn"), async () => { try { await signUp(d); } finally { signingUp = false; } route(window.__u); });
 });
-
-/* Animated terminal on the brand panel */
-const LINES = [
-  ["in", "$ ssh member@console-loggers"],
-  ["out", "Connecting to club server..."],
-  ["ok", "✓ Secure connection established"],
-  ["out", "Loading DSA Sheet · 418 items"],
-  ["out", "Loading practice sheets · 38 sheets"],
-  ["warn", "⚠ Daily assignment due today"],
-  ["in", "> await login()"]
-];
-(function typeTerm() {
-  const box = $("authTerm"); if (!box) return;
-  if (reduce) { box.innerHTML = LINES.map(([k, t]) => `<div class="log ${k}"><span>${t}</span></div>`).join(""); return; }
-  let i = 0;
-  const step = () => {
-    if (i >= LINES.length) { setTimeout(() => { box.innerHTML = ""; i = 0; step(); }, 4000); return; }
-    const [k, t] = LINES[i++]; const row = document.createElement("div"); row.className = "log " + k;
-    const span = document.createElement("span"); row.append(span); box.append(row);
-    let c = 0; const tick = () => { span.textContent = t.slice(0, ++c); if (c < t.length) setTimeout(tick, k === "in" ? 38 : 14); else setTimeout(step, 380); };
-    tick();
-  };
-  step();
-})();
 
 /* Send each user to the right place */
 let signingUp = false;

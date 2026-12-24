@@ -18,13 +18,13 @@ const stepsEl = $("steps"), rowEl = {}, secEl = [];
 stepsEl.innerHTML = STEPS.map((s, si) => `
   <section class="step" data-si="${si}">
     <button class="step-head" aria-expanded="false" aria-controls="rows-${si}">
-      <span class="step-no">${String(si + 1).padStart(2, "0")}</span>
+      <span class="step-no">${si + 1}</span>
       <span><span class="step-name">${esc(s.n)}</span><span class="step-blurb">${esc(s.b)}</span></span>
       <span class="step-meta"><span class="cnt">0/${s.items.length}</span><span class="mini"><i style="width:0"></i></span></span>
       ${svgChev()}
     </button>
     <ul class="rows" id="rows-${si}" hidden>
-      <li class="row-head" aria-hidden="true"><span>status</span><span>title</span><span>difficulty</span><span>revise</span><span>notes</span></li>
+      <li class="row-head" aria-hidden="true"><span>Solved</span><span>Problem</span><span>Level</span><span>Star</span><span>Note</span></li>
       ${s.rows.map(it => it.sub ? `<li class="sub">${esc(it.sub)}</li>` : `
       <li class="row" data-id="${it.id}">
         <label class="chk" title="Mark solved"><input type="checkbox" id="c-${it.id}" aria-label="Solved: ${esc(it.t)}"><span></span></label>
