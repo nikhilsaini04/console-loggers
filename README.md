@@ -5,7 +5,7 @@ A static website for the NIU coding club. It runs on **GitHub Pages** (free host
 | Page | File | What it does |
 |---|---|---|
 | Home | `index.html` | About the club, weekly routine, batches, rules, FAQ |
-| DSA Sheet | `dsa.html` | 21-step DSA sheet with tick boxes, stars and notes |
+| DSA sheet | `dsa.html` | 21-step DSA sheet with tick boxes, stars and notes |
 | Practice | `practice.html` | 38 tracked sheets: 13 languages, OS, DBMS, networks, cloud, Java stack, domains, aptitude (multiple choice), OOPs, HR and system design |
 | Tech Map | `tech.html` | Technologies by area, in learning order |
 | Interview Guide | `interview.html` | Rounds, techniques, body language, dress code, checklist |
@@ -62,7 +62,7 @@ Share the site link and the join code with selected students. Each student:
 1. opens the site → **Log in**, then either clicks **Continue with Google** or chooses **Create account**
 2. enters name, roll number, year and the join code (plus email and password if not using Google)
 3. if they used email and password, clicks the verification link sent to their inbox
-4. starts ticking problems on the DSA Sheet and practice sheets. Progress saves on its own and follows them to any device they log in from.
+4. starts ticking problems on the DSA sheet and practice sheets. Progress saves on its own and follows them to any device they log in from.
 
 If a student signs up without the right code, the account is rejected and nothing is saved.
 

@@ -26,23 +26,23 @@ async function studentView(u) {
   const starred = Object.keys(u.progress.dsa.r || {}).length;
   const stepsDone = steps.filter(s => s.done === s.total).length;
   main.innerHTML = `
-    <div class="page-head"><span class="eyebrow">Dashboard</span><h1>Welcome Back, ${esc(u.name.split(" ")[0])}</h1>
+    <div class="page-head"><h1>Hi, ${esc(u.name.split(" ")[0])}</h1>
       <p class="lede">${esc(u.roll || "")}${u.year ? " · " + esc(u.year) : ""} · ${esc(u.email)}</p></div>
     <div class="kpis">
       <div class="kpi"><span>DSA solved</span><b>${c.dsa}</b><span>of ${TOTALS.dsa}</span></div>
       <div class="kpi"><span>Practice exercises</span><b>${c.practice}</b><span>of ${TOTALS.practice}</span></div>
       <div class="kpi"><span>Steps finished</span><b>${stepsDone}</b><span>of ${steps.length}</span></div>
-      <div class="kpi"><span>Starred for revision</span><b>${starred}</b><span><a href="dsa.html">Open DSA Sheet</a></span></div>
+      <div class="kpi"><span>Starred for revision</span><b>${starred}</b><span><a href="dsa.html">Open DSA sheet</a></span></div>
     </div>
     ${profilePanel(u)}
     <div id="codingMount"></div>
     <section class="block" style="padding-bottom:0">
       <div class="grid g2" style="align-items:start">
-        <div class="card"><h3>DSA Sheet by step</h3><div class="bars">${steps.map(s => bar(s.name, s.done, s.total)).join("")}</div></div>
+        <div class="card"><h3>DSA sheet by step</h3><div class="bars">${steps.map(s => bar(s.name, s.done, s.total)).join("")}</div></div>
         <div style="display:grid;gap:16px">
           <div class="card"><h3>Practice sheets</h3><div class="bars">${langs.some(l => l.done) ? langs.filter(l => l.done).map(l => bar(l.name, l.done, l.total)).join("") : '<p>No practice items ticked yet. <a href="practice.html">Open the practice sheets</a>.</p>'}</div></div>
           <div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><h3>Leaderboard</h3>
-            <select id="lbYear" aria-label="Filter by year" style="padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface)">
+            <select id="lbYear" aria-label="Filter by year">
               <option value="">All years</option><option>1st year</option><option>2nd year</option><option>3rd year</option></select></div>
             <div id="lb" class="muted">Loading…</div></div>
         </div>
@@ -63,8 +63,8 @@ async function studentView(u) {
 
 /* ───────── Instructor ───────── */
 async function instructorView(u) {
-  main.innerHTML = `<div class="page-head"><span class="eyebrow">Instructor dashboard</span><h1>Club progress</h1>
-    <p class="lede">Every member's DSA Sheet and practice sheet progress. Click a student to see their progress by step.</p></div><div id="body" class="muted">Loading students…</div>`;
+  main.innerHTML = `<div class="page-head"><h1>Club progress</h1>
+    <p class="lede">How far each member has got. Click a name to see it step by step.</p></div><div id="body" class="muted">Loading students…</div>`;
   let list;
   try { list = await listStudents(); }
   catch (e) { $("body").innerHTML = `<div class="alert err">Couldn't load students. Check that your email is listed in config.js and in firestore.rules, then reload.</div>`; return; }
@@ -176,10 +176,10 @@ function profilePanel(u) {
   <section class="block profile" style="padding-bottom:0">
     <div class="grid profile-grid">
       <div class="card ring-card">
-        <h3>Solved Problems</h3>
+        <h3>Solved problems</h3>
         <div class="ring-wrap">
           <svg viewBox="0 0 128 128" width="150" height="150" aria-label="${solved} of ${all} DSA problems solved">
-            <circle cx="64" cy="64" r="${R}" fill="none" stroke="rgb(255 255 255 / .07)" stroke-width="10"/>${arcs}
+            <circle cx="64" cy="64" r="${R}" fill="none" stroke="#e3e9e5" stroke-width="10"/>${arcs}
           </svg>
           <div class="ring-center"><b>${solved}</b><span>/ ${all}</span><small>solved</small></div>
         </div>
@@ -201,7 +201,7 @@ function profilePanel(u) {
 
 
 /* ───────── Coding profiles: LeetCode, CodeChef, GeeksforGeeks, Codeforces ───────── */
-const SRC_LABEL = { official: "Live · official API", community: "Live · community API", manual: "Self-reported" };
+const SRC_LABEL = { official: "From Codeforces", community: "Fetched automatically", manual: "Typed in by hand" };
 function agoShort(t) { if (!t) return ""; const m = (Date.now() - t) / 60000; return m < 1 ? "just now" : m < 60 ? Math.floor(m) + " min ago" : m < 1440 ? Math.floor(m / 60) + " h ago" : Math.floor(m / 1440) + " d ago"; }
 function statExtra(p, st) {
   if (!st) return "";
@@ -246,16 +246,16 @@ function mountCoding(u) {
 
   function card(p) {
     const h = coding.handles[p.id], st = coding.stats[p.id], ed = editing.has(p.id), m = msgs[p.id];
-    const head = `<div class="cp-head"><span class="cp-badge" style="--c:${p.color}">${p.short}</span><div><b>${p.name}</b>
-        ${h && !ed ? `<a href="${p.url(h)}" target="_blank" rel="noopener">@${esc(h)} ↗</a>` : `<span class="muted">${p.auto === "official" ? "Updates automatically" : p.auto ? "Tries to update automatically" : "Enter your count"}</span>`}</div>
+    const head = `<div class="cp-head"><div><b>${p.name}</b>
+        ${h && !ed ? `<a href="${p.url(h)}" target="_blank" rel="noopener">@${esc(h)}</a>` : `<span class="muted">${p.auto === "official" ? "Updates automatically" : p.auto ? "Tries to update automatically" : "Enter your count"}</span>`}</div>
         ${st && !ed ? `<span class="cp-src ${st.src}">${SRC_LABEL[st.src]}</span>` : ""}</div>`;
-    if (ed) return `<form class="cp-card" data-pid="${p.id}" style="--c:${p.color}">${head}
+    if (ed) return `<form class="cp-card" data-pid="${p.id}">${head}
         <div class="fl"><input id="h-${p.id}" value="${esc(h || "")}" placeholder=" " autocomplete="off" spellcheck="false"><label for="h-${p.id}">${p.hint}</label></div>
         <div class="fl"><input id="n-${p.id}" type="number" min="0" max="100000" inputmode="numeric" value="${st && st.src === "manual" ? st.solved : ""}" placeholder=" "><label for="n-${p.id}">${p.auto ? "Solved count (only if the lookup fails)" : "Problems solved"}</label></div>
         ${m ? `<p class="alert ${m.kind}">${esc(m.text)}</p>` : ""}
         <div class="cp-actions"><button class="btn btn-primary btn-sm" type="submit">Save</button>${h ? `<button class="btn btn-ghost btn-sm" type="button" data-act="cancel">Cancel</button><button class="linkbtn" type="button" data-act="unlink">Unlink</button>` : ""}</div>
       </form>`;
-    return `<div class="cp-card" data-pid="${p.id}" style="--c:${p.color}">${head}
+    return `<div class="cp-card" data-pid="${p.id}">${head}
         <div class="cp-num">${busy.has(p.id) ? '<span class="spinner cp-spin"></span>' : `<b>${st && st.solved != null ? st.solved.toLocaleString("en-US") : "—"}</b><span>solved</span>`}</div>
         ${statExtra(p, st)}
         ${m ? `<p class="alert ${m.kind}">${esc(m.text)}</p>` : ""}
@@ -267,11 +267,11 @@ function mountCoding(u) {
   function draw() {
     const total = totalSolved(coding), linked = PLATFORMS.filter(p => coding.handles[p.id]).length;
     box.innerHTML = `<section class="block" style="padding-bottom:0">
-      <div class="cp-top"><div class="sec-head"><span class="eyebrow">Coding profiles</span><h2>Your coding profiles</h2>
+      <div class="cp-top"><div class="sec-head"><h2>Your coding profiles</h2>
         <p class="muted">Link your accounts to show your solved counts here. Your instructor can see them too.</p></div>
         <div class="cp-total"><b>${total.toLocaleString("en-US")}</b><span>solved across ${linked} of ${PLATFORMS.length} platforms</span></div></div>
       <div class="cp-grid">${PLATFORMS.map(card).join("")}</div>
-      <p class="fine">Codeforces counts come from its official API. LeetCode and GeeksforGeeks counts come from free community-run services that may be slow or offline. CodeChef counts, and any typed numbers, are self-reported; your instructor can check them on your profile.</p>
+      <p class="fine">Codeforces gives us your count directly. For LeetCode and GeeksforGeeks we use free services run by volunteers, so they can be slow or down. CodeChef counts are typed in by you, and your instructor can check them on your profile.</p>
     </section>`;
   }
 

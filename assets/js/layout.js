@@ -1,47 +1,12 @@
 // Shared header and footer for every page.
 import { onUser, signOut, mode } from "./store.js";
 import { CLUB } from "./config.js";
-import { initFx } from "./fx.js";
+import { backToTop } from "./fx.js";
 
 const PAGES = [
-  ["index.html", "Home", "#2cff8f"], ["dsa.html", "DSA Sheet", "#ffd166"], ["practice.html", "Practice", "#22e6ff"], ["tech.html", "Tech Map", "#60a5fa"],
-  ["interview.html", "Interview Guide", "#f472b6"], ["dashboard.html", "Dashboard", "#a78bfa"]
+  ["index.html", "Home"], ["dsa.html", "DSA sheet"], ["practice.html", "Practice"], ["tech.html", "Tech map"],
+  ["interview.html", "Interview guide"], ["instructor.html", "Instructor"], ["dashboard.html", "Dashboard"]
 ];
-
-/* ── Heading casing ───────────────────────────────────────────────────
-   Page titles (h1) and card titles (h3) are shown in Title Case.
-   Section headings (h2) are written in sentence case and left as written. Short joining words stay lowercase
-   (unless first or last), and words with their own capitals (DSA, OOPs,
-   LeetCode, C++) keep their spelling. */
-const SMALL = new Set(["a","an","and","as","at","but","by","for","from","in","into","nor","of","on","or","per","the","to","vs","via","with"]);
-function titleWord(w, first, last) {
-  if (!/[a-z]/i.test(w)) return w;
-  if (/[A-Z]/.test(w.slice(1)) || /^[A-Z0-9+#.]+$/.test(w)) return w;           // acronyms and brand names stay as written
-  const lower = w.toLowerCase();
-  if (!first && !last && SMALL.has(lower.replace(/[^a-z]/g, ""))) return lower;
-  return w.split("-").map(p => p ? p[0].toUpperCase() + p.slice(1) : p).join("-");
-}
-export function snakeHeading(h) {
-  if (h.closest("[data-no-snake]")) return;
-  const original = h.textContent.replace(/\s+/g, " ").trim();
-  if (!original) return;
-  const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
-  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
-  const words = nodes.map(n => n.data.split(/(\s+)/));
-  const flat = []; words.forEach((parts, ni) => parts.forEach((w, wi) => { if (w.trim()) flat.push([ni, wi]); }));
-  flat.forEach(([ni, wi], k) => { words[ni][wi] = titleWord(words[ni][wi], k === 0, k === flat.length - 1); });
-  nodes.forEach((n, i) => { const v = words[i].join(""); if (n.data !== v) n.data = v; });
-  h.classList.add("snake");
-}
-function watchHeadings() {
-  const run = root => root.querySelectorAll && root.querySelectorAll("h1,h3").forEach(h => { if (!h.classList.contains("snake")) snakeHeading(h); });
-  run(document);
-  new MutationObserver(ms => ms.forEach(m => {
-    const h = m.target.nodeType === 1 ? m.target.closest && m.target.closest("h1,h3") : m.target.parentElement && m.target.parentElement.closest("h1,h3");
-    if (h && m.type === "childList") snakeHeading(h);        // a script changed the heading text: format it again
-    m.addedNodes && m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (/^H[13]$/.test(n.tagName)) snakeHeading(n); else run(n); } });
-  })).observe(document.body, { childList: true, subtree: true });
-}
 
 export function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 export function initials(name) { return (name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join(""); }
@@ -56,11 +21,11 @@ export function mountLayout() {
     <div class="wrap">
       <a class="logo" href="index.html" aria-label="${esc(CLUB.name)} home">
         <picture><source srcset="assets/img/logo-160.webp" type="image/webp"><img class="logo-mark" src="assets/img/logo-160.png" alt="" width="40" height="40"></picture>
-        <span class="logo-text">The Console Loggers<small>${esc(CLUB.short)} Coding Club</small></span>
+        <span class="logo-text">The Console Loggers<small>${esc(CLUB.short)} coding club</small></span>
       </a>
       <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
-      <nav class="nav tabs-nav" id="nav" aria-label="Main">
-        ${PAGES.map(([href, label, color]) => `<a href="${href}" style="--tab:${color}"${href === cur ? ' aria-current="page"' : ""}><span class="tab-dot" aria-hidden="true"></span>${label}</a>`).join("")}
+      <nav class="nav" id="nav" aria-label="Main">
+        ${PAGES.map(([href, label]) => `<a href="${href}"${href === cur ? ' aria-current="page"' : ""}>${label}</a>`).join("")}
         <span class="auth-slot" id="authSlot"></span>
       </nav>
     </div>`;
@@ -77,17 +42,14 @@ export function mountLayout() {
   btn.addEventListener("click", () => { const o = nav.classList.toggle("open"); btn.setAttribute("aria-expanded", o); });
 
   const footer = document.createElement("footer");
-  footer.className = "site statusbar";
+  footer.className = "site";
   footer.innerHTML = `<div class="wrap">
-      <span class="sb-left"><span class="sb-item sb-branch"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-12 7"/></svg>main</span>
-        <span class="sb-item" id="sbStatus"><i class="sb-dot"></i>${mode === "demo" ? "demo_mode" : "online"}</span>
-        <span class="sb-item sb-club">${esc(CLUB.name)} · ${esc(CLUB.university)} · T&amp;P × SET</span></span>
-      <span class="sb-right"><a href="dsa.html">dsa_sheet</a><a href="practice.html">practice</a><a href="tech.html">tech_map</a><a href="interview.html">interview_guide</a><a href="instructor.html">instructor</a><span class="sb-item">UTF-8</span><span class="sb-item">Java</span></span>
+      <div><b>${esc(CLUB.name)}</b>${esc(CLUB.university)}<br>T&amp;P × SET Department</div>
+      <nav aria-label="Footer">${PAGES.map(([href, label]) => `<a href="${href}">${label}</a>`).join("")}</nav>
     </div>`;
   document.body.append(footer);
 
-  initFx();
-  watchHeadings();
+  backToTop();
   const slot = header.querySelector("#authSlot");
   onUser(u => {
     // Remind logged-in students who haven't verified their email; progress isn't saved until they do.

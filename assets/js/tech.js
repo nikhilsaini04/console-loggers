@@ -15,7 +15,7 @@ $("techAreas").innerHTML = TECH.map(t => `
     <div class="sec-head"><h2>${esc(t.name)}</h2><p class="muted">${esc(t.blurb)}</p></div>
     ${[1, 2, 3].map(st => `
       <div class="tech-stage" data-stage="${st}">
-        <span class="label"><i class="sd s${st}"></i>${STAGE[st]}</span>
+        <span class="label">${STAGE[st]}</span>
         <div class="tech-grid">
           ${t.items.filter(i => i[2] === st).map(([n, d]) => `<div class="tech-card card" data-q="${esc((n + " " + d).toLowerCase())}"><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join("")}
         </div>

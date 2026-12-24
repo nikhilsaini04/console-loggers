@@ -8,7 +8,7 @@ import { CS_SHEETS } from "./data-cs.js";
 
 export const LANGS = [
  { id: "java", name: "Java", tag: "Club core language",
-   blurb: "Every club session is taught in Java. Finish this sheet before Step 5 of the DSA Sheet.",
+   blurb: "Every club session is taught in Java. Finish this sheet before Step 5 of the DSA sheet.",
    links: [
      ["Learn Java (official tutorials)", "https://dev.java/learn/"],
      ["Java SE API documentation", "https://docs.oracle.com/en/java/javase/21/docs/api/"],
@@ -145,7 +145,7 @@ export const LANGS = [
 ];
 
 export const PLATFORMS = [
-  ["LeetCode", "https://leetcode.com/", "Interview-style problems. Every DSA Sheet link opens here."],
+  ["LeetCode", "https://leetcode.com/", "Interview-style problems. Every DSA sheet link opens here."],
   ["HackerRank", "https://www.hackerrank.com/", "Language-specific tracks and certification tests."],
   ["GeeksforGeeks", "https://www.geeksforgeeks.org/", "Articles to read when a concept item needs explaining."],
   ["Codeforces", "https://codeforces.com/", "Timed contests for competitive programming."],
