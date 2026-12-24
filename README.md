@@ -9,7 +9,6 @@ A static website for the NIU coding club. It runs on **GitHub Pages** (free host
 | Practice | `practice.html` | 38 tracked sheets: 13 languages, OS, DBMS, networks, cloud, Java stack, domains, aptitude (multiple choice), OOPs, HR and system design |
 | Tech Map | `tech.html` | Technologies by area, in learning order |
 | Interview Guide | `interview.html` | Rounds, techniques, body language, dress code, checklist |
-| Instructor | `instructor.html` | Your profile |
 | Log in | `login.html` | Log in, create an account with the join code, reset password |
 | Dashboard | `dashboard.html` | Students see their own progress and the leaderboard. You see every student. |
 
@@ -73,7 +72,6 @@ If a student signs up without the right code, the account is rejected and nothin
 | To change… | Edit |
 |---|---|
 | Club text, rules, FAQ | `index.html` |
-| Your profile, photo, LinkedIn | `instructor.html` (instructions are in comments at the top) |
 | DSA problems | `assets/js/data-dsa.js` |
 | Practice exercises and links | `assets/js/data-practice.js`, `data-lang-more.js`, `data-stack.js`, `data-domains.js`, `data-aptitude.js` and `data-cs.js` |
 | Colors and fonts | `:root` at the top of `assets/css/site.css` |

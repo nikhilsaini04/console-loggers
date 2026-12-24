@@ -138,12 +138,6 @@ footer.site a{color:#fff}
 .sheet .count{text-align:right;font-variant-numeric:lining-nums tabular-nums;font-size:15px}
 @media (max-width:700px){.sheet{grid-template-columns:minmax(0,1fr);padding-inline:0}.sheet .count{text-align:left;color:var(--muted)}}
 
-.teacher{background:var(--surface-2);overflow:hidden}
-.teacher .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:56px;align-items:center}
-.teacher img{display:block;width:100%;max-width:340px;height:auto;margin:36px auto -70px}
-.teacher-copy{display:grid;gap:16px;padding-block:48px;justify-items:start}
-.teacher-copy p{max-width:58ch}
-@media (max-width:700px){.teacher .wrap{grid-template-columns:minmax(0,1fr);gap:0}.teacher-copy{padding-block:36px 0}.teacher picture{order:2}.teacher img{max-width:270px;margin-top:24px}}
 
 .plain-list{margin:0;padding-left:22px;display:grid;gap:10px}
 .plain-list li::marker{color:var(--gold-ink);font-weight:600}
@@ -181,13 +175,6 @@ section.block + section.block{border-top:1px solid var(--line)}
 .checklist .struck{color:var(--muted);text-decoration:line-through}
 @media (max-width:640px){.dodont,.checklist{grid-template-columns:minmax(0,1fr)}}
 .email{white-space:pre-wrap;font:14px/1.6 var(--mono);background:var(--surface-2);border-radius:4px;padding:16px;margin:0;overflow-wrap:anywhere}
-
-/* ── Instructor ── */
-.mentor-hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:56px;align-items:center}
-.hero-band.mentor{overflow:hidden}
-.mentor-hero img{display:block;width:100%;max-width:400px;height:auto;margin:40px auto -84px}
-.mentor-hero .hero-copy{padding-block:56px}
-@media (max-width:800px){.mentor-hero{grid-template-columns:minmax(0,1fr);gap:0}.mentor-hero .hero-copy{padding-block:36px 0}.mentor-hero img{max-width:290px;margin-top:20px}}
 
 /* ── Forms and login ── */
 .auth-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);min-height:calc(100vh - 65px)}
