@@ -1,17 +1,18 @@
 // Instructor's side of contests: set one up, check submissions, download marks and the analysis report.
 import { esc } from "./layout.js";
 import { contests, listStudents } from "./store.js";
-import { LEETCODE_API } from "./config.js";
+import { LEETCODE_API, INSTRUCTOR_EMAILS } from "./config.js";
 import { toast } from "./fx.js";
 import { STEPS } from "./data-dsa.js";
-import { when, clock, stateOf, length } from "./contests.js";
-import { DIFF, DEFAULT_MARKS, acceptedSubmissions, questionDetails, slugFrom, questionUrl, solvesInWindow, mayBeCut, rank, minutes, studentTopics, analyse, csv } from "./contest-core.js";
+import { when, clock, stateOf, length, audience } from "./contests.js";
+import { DIFF, DEFAULT_MARKS, acceptedSubmissions, questionDetails, slugFrom, questionUrl, solvesInWindow, mayBeCut, rank, minutes, studentTopics, analyse, csv, canJoin } from "./contest-core.js";
 
 const $ = id => document.getElementById(id);
 const YEARS = ["1st year", "2nd year", "3rd year"];
 const MAX_QUESTIONS = 10;
 const SHARED_CHECKER = LEETCODE_API.includes("alfa-leetcode-api");   // the default service, about 60 checks an hour
 let main, db;
+const loadStudents = async () => (await listStudents()).filter(s => !s.example && !INSTRUCTOR_EMAILS.includes(s.email)).sort((a, b) => a.name.localeCompare(b.name));
 
 export async function open(el, id, editing) {
   main = el; db = await contests();
@@ -35,7 +36,13 @@ function form(c, saved) {
       <div class="fl"><label for="cNote">Instructions for students (optional)</label><textarea id="cNote" class="note" maxlength="1000">${esc(c?.note || "")}</textarea></div>
       <div class="row2"><div class="fl"><label for="cStart">Starts at</label><input id="cStart" type="datetime-local" value="${local(start)}"></div>
         <div class="fl"><label for="cLen">Length in minutes</label><input id="cLen" type="number" min="5" max="1440" value="${c ? Math.round((c.endAt - c.startAt) / 60000) : 90}"></div></div>
-      <fieldset class="contest-years"><legend>Who can join</legend>${YEARS.map(y => `<label class="remember"><input type="checkbox" value="${y}"${!c || c.years.includes(y) ? " checked" : ""}>${y}</label>`).join("")}</fieldset>
+      <fieldset class="contest-years"><legend>Who can join</legend>
+        <label class="remember"><input type="radio" name="who" value="years"${c?.invited?.length ? "" : " checked"}>Everyone in a year</label>
+        <label class="remember"><input type="radio" name="who" value="picked"${c?.invited?.length ? " checked" : ""}>Only students I select</label></fieldset>
+      <div id="byYear" class="contest-years">${YEARS.map(y => `<label class="remember"><input type="checkbox" value="${y}"${!c || c.years.includes(y) ? " checked" : ""}>${y}</label>`).join("")}</div>
+      <div id="byStudent" class="contest-pick"><div class="toolrow"><input id="pq" type="search" placeholder="Search name or roll number" aria-label="Search students"><select id="py" aria-label="Filter by year"><option value="">All years</option>${YEARS.map(y => `<option>${y}</option>`).join("")}</select>
+        <button type="button" class="linkbtn" id="pAll">Select all shown</button><button type="button" class="linkbtn" id="pNone">Clear all</button></div>
+        <div id="pList" class="pick-list"><p class="muted">Loading students…</p></div><p class="fine" id="pCount" role="status"></p></div>
       <div class="fl"><label for="qAdd">Questions</label><div class="contest-add"><input id="qAdd" list="qSheet" placeholder="Paste a LeetCode link, or search the DSA sheet" autocomplete="off"><button type="button" class="btn btn-ghost" id="qBtn">Add</button></div>
         <datalist id="qSheet">${[...sheet.values()].map(q => `<option value="${esc(q.title)}">${DIFF[q.d]}</option>`).join("")}</datalist>
         <span class="fl-hint">Up to ${MAX_QUESTIONS} questions. Students can't see them until the start time.</span></div>
@@ -43,6 +50,31 @@ function form(c, saved) {
       <div class="cp-actions"><button class="btn btn-primary">${c ? "Save changes" : "Create contest"}</button><a class="btn btn-ghost" href="contests.html${c ? "?id=" + esc(c.id) : ""}">Cancel</a></div>
     </form>`;
   const msg = t => { $("cMsg").innerHTML = t ? `<p class="alert err">${esc(t)}</p>` : ""; };
+
+  // Student picker
+  const picked = new Set(c?.invited || []);
+  let students = null;
+  const picking = () => main.querySelector("[name=who]:checked").value === "picked";
+  const shown = () => { const q = $("pq").value.trim().toLowerCase(), y = $("py").value; return (students || []).filter(s => (!y || s.year === y) && (!q || `${s.name} ${s.roll}`.toLowerCase().includes(q))); };
+  const countPicked = () => { $("pCount").textContent = `${picked.size} selected`; };
+  const drawPick = () => {
+    $("byYear").hidden = picking(); $("byStudent").hidden = !picking();
+    if (!students) return;
+    $("pList").innerHTML = shown().map(s => `<label><input type="checkbox" value="${esc(s.uid)}"${picked.has(s.uid) ? " checked" : ""}><span>${esc(s.name)}${s.verified === false ? '<span class="tag-unv" title="They must verify their email before they can join">not verified</span>' : ""}</span><span class="muted">${esc(s.roll)}</span><span class="muted">${esc(s.year)}</span></label>`).join("") || `<p class="muted">${students.length ? "No students match." : "No students have signed up yet."}</p>`;
+    countPicked();
+  };
+  main.querySelectorAll("[name=who]").forEach(r => { r.onchange = drawPick; });
+  $("pq").oninput = $("py").onchange = drawPick;
+  $("pq").onkeydown = e => { if (e.key === "Enter") e.preventDefault(); };
+  $("pList").onchange = e => { picked[e.target.checked ? "add" : "delete"](e.target.value); countPicked(); msg(""); };
+  $("pAll").onclick = () => { shown().forEach(s => picked.add(s.uid)); drawPick(); };
+  $("pNone").onclick = () => { picked.clear(); drawPick(); };
+  drawPick();
+  loadStudents().then(list => {
+    students = list;
+    [...picked].forEach(uid => { if (!list.some(s => s.uid === uid)) picked.delete(uid); });   // removed from the club
+    drawPick();
+  }).catch(e => { console.error(e); $("pList").innerHTML = `<p class="alert err">Couldn't load students. Reload the page to try again.</p>`; });
 
   const draw = () => {
     $("qList").innerHTML = questions.length ? `<div class="table-wrap"><table class="data contest-edit"><thead><tr><th>#</th><th>Question</th><th>Level</th><th>Topics, separated by commas</th><th>Marks</th><th></th></tr></thead><tbody>
@@ -83,15 +115,15 @@ function form(c, saved) {
   $("cf").onsubmit = async e => {
     e.preventDefault();
     const title = $("cTitle").value.trim(), startAt = new Date($("cStart").value).getTime(), len = Math.round(Number($("cLen").value));
-    const years = [...main.querySelectorAll(".contest-years input:checked")].map(x => x.value);
+    const invited = picking() ? [...picked] : [], years = picking() ? YEARS : [...main.querySelectorAll("#byYear input:checked")].map(x => x.value);
     const problem = !title ? "Give the contest a name." : !startAt ? "Choose a start date and time." : !(len >= 5 && len <= 1440) ? "The length must be between 5 minutes and 24 hours."
-      : !years.length ? "Choose at least one year." : !questions.length ? "Add at least one question." : questions.some(q => !q.title.trim() || !(q.marks >= 1)) ? "Every question needs a title and at least 1 mark."
+      : picking() && !students ? "Wait for the student list to load." : picking() && !invited.length ? "Select at least one student." : !years.length ? "Choose at least one year." : !questions.length ? "Add at least one question." : questions.some(q => !q.title.trim() || !(q.marks >= 1)) ? "Every question needs a title and at least 1 mark."
       : !c && startAt + len * 60000 < Date.now() ? "That time has already passed." : "";
     if (problem) return msg(problem);
     const btn = e.submitter || e.target.querySelector("button.btn-primary"); btn.disabled = true;
     const list = questions.map(({ slug, title, d, topics, marks }) => ({ slug, title: title.trim(), d, topics, marks }));
     try {
-      const id = await db.save(c?.id, { title, note: $("cNote").value.trim(), years, startAt, endAt: startAt + len * 60000, questionCount: list.length, totalMarks: list.reduce((a, q) => a + q.marks, 0), final: c?.final || false }, list);
+      const id = await db.save(c?.id, { title, note: $("cNote").value.trim(), years, invited, startAt, endAt: startAt + len * 60000, questionCount: list.length, totalMarks: list.reduce((a, q) => a + q.marks, 0), final: c?.final || false }, list);
       location.href = "contests.html?id=" + id;
     } catch (err) {
       console.error(err); btn.disabled = false;
@@ -103,8 +135,9 @@ function form(c, saved) {
 /* ───────── Manage ───────── */
 async function manage(c, questions) {
   document.title = c.title + " · The Console Loggers";
-  let [entries, standings, students] = await Promise.all([db.entries(c.id), db.standings(c.id), listStudents().catch(() => [])]);
-  students = students.filter(s => !s.example);
+  let [entries, standings, students] = await Promise.all([db.entries(c.id), db.standings(c.id), loadStudents().catch(() => [])]);
+  const allowed = list => list.filter(e => canJoin(c, e.uid, e.year));   // leaves out anyone taken off the list after joining
+  entries = allowed(entries);
   const profile = uid => students.find(s => s.uid === uid) || {};
   let running = false, status = "", timer = null;
 
@@ -117,14 +150,33 @@ async function manage(c, questions) {
   const doneWith = r => r.checkedAt > c.endAt + 60000;   // checked after the end, so nothing more can arrive
 
   main.innerHTML = `<div class="page-head no-print"><p><a href="contests.html">All contests</a></p><h1>${esc(c.title)}</h1>
-      <p class="lede">${when(c.startAt)} to ${clock(c.endAt)} · ${length(c)} · ${c.years.map(esc).join(", ")}</p>
+      <p class="lede">${when(c.startAt)} to ${clock(c.endAt)} · ${length(c)} · ${esc(audience(c))}</p>
       <div class="cp-actions"><button class="btn btn-ghost btn-sm" id="link">Copy student link</button><a class="btn btn-ghost btn-sm" href="contests.html?id=${esc(c.id)}&edit">Edit</a><button class="linkbtn" id="del">Delete contest</button></div></div>
-    <div id="body"></div>`;
+    <div id="notify" class="no-print"></div><div id="body"></div>`;
+  drawNotify();
   $("link").onclick = async () => { const url = new URL("contests.html?id=" + c.id, location.href).href; try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch (e) { prompt("Copy this link", url); } };
   $("del").onclick = async () => {
     if (!confirm(`Delete "${c.title}" with all its marks? This can't be undone.`)) return;
     try { await db.remove(c.id); location.href = "contests.html"; } catch (e) { console.error(e); toast("Couldn't delete the contest. Try again."); }
   };
+
+  // Emails go out from the instructor's own Gmail, which opens with everything filled in.
+  function drawNotify() {
+    if (stateOf(c) === "over") return;
+    const people = students.filter(s => canJoin(c, s.uid, s.year) && s.email), url = new URL("contests.html?id=" + c.id, location.href).href;
+    if (!people.length) return;
+    const text = `You're invited to a coding contest by The Console Loggers.\n\n${c.title}\nStarts: ${when(c.startAt)}\nLength: ${length(c)}\nQuestions: ${c.questionCount}, ${c.totalMarks} marks\n\nOpen this link, log in with your club account and join with your LeetCode username before it starts:\n${url}${c.note ? "\n\n" + c.note : ""}`;
+    const groups = []; for (let i = 0; i < people.length; i += 80) groups.push(people.slice(i, i + 80));   // keeps the Gmail link short enough to open
+    const gmail = g => "https://mail.google.com/mail/?" + new URLSearchParams({ view: "cm", fs: "1", bcc: g.map(s => s.email).join(","), su: `Coding contest: ${c.title}, ${when(c.startAt)}`, body: text });
+    $("notify").innerHTML = `<section class="block"><div class="sec-head"><h2>Tell students</h2>
+        <p class="muted">${people.length} student${people.length === 1 ? "" : "s"} can join. They see a notice on the website from the day before. To email them too, open the message in Gmail and press Send.</p></div>
+      <div class="cp-actions">${groups.map((g, i) => `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${esc(gmail(g))}">${groups.length > 1 ? `Email students ${i * 80 + 1} to ${i * 80 + g.length}` : "Email them in Gmail"}</a>`).join("")}
+        <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">Share on WhatsApp</a>
+        <button class="linkbtn" id="copyMails">Copy email addresses</button><button class="linkbtn" id="copyText">Copy message</button></div></section>`;
+    const copy = async (t, done) => { try { await navigator.clipboard.writeText(t); toast(done); } catch (e) { prompt("Copy this", t); } };
+    $("copyMails").onclick = () => copy(people.map(s => s.email).join(", "), "Email addresses copied");
+    $("copyText").onclick = () => copy(text, "Message copied");
+  }
 
   function draw() {
     const state = stateOf(c), rows = rank(standings.rows, questions), waiting = standings.rows.filter(r => !doneWith(r)).length;
@@ -191,7 +243,7 @@ async function manage(c, questions) {
   async function check() {
     if (running) return; running = true; status = "Checking…"; draw();
     let done = 0, down = 0, limited = false, saved = true;
-    try { entries = await db.entries(c.id); sync(); } catch (e) { console.error(e); }
+    try { entries = allowed(await db.entries(c.id)); sync(); } catch (e) { console.error(e); }
     const remaining = standings.rows.filter(r => !doneWith(r));
     // Longest-waiting first, so a check cut short by the hourly limit carries on where it stopped.
     const queue = (remaining.length ? remaining : [...standings.rows]).sort((a, b) => a.checkedAt - b.checkedAt), total = queue.length;
@@ -218,7 +270,7 @@ async function manage(c, questions) {
     draw();
   }
 
-  const absent = () => students.filter(s => c.years.includes(s.year) && !entries.some(e => e.uid === s.uid)).sort((a, b) => a.name.localeCompare(b.name));
+  const absent = () => students.filter(s => canJoin(c, s.uid, s.year) && !entries.some(e => e.uid === s.uid));
 
   function download() {
     const rows = rank(standings.rows, questions), a = document.createElement("a");

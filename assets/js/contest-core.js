@@ -5,6 +5,9 @@ export const DIFF = { E: "Easy", M: "Medium", H: "Hard" };
 export const DEFAULT_MARKS = { E: 10, M: 20, H: 30 };
 export const RECENT_LIMIT = 20;   // LeetCode shows only a user's latest 20 accepted submissions
 
+// "invited" holds the chosen students' IDs. When it's empty, everyone in the contest's years can join.
+export const canJoin = (contest, uid, year) => contest.years.includes(year) && (!contest.invited?.length || contest.invited.includes(uid));
+
 /* ───────── LeetCode ───────── */
 // Errors carry a kind: "limit" (too many requests), "nouser" or "down".
 const fail = (kind, message) => Object.assign(new Error(message), { kind });

@@ -117,8 +117,8 @@ You set up a contest from LeetCode questions. Students solve and submit on LeetC
 **Turn it on (once).** In the Firebase console open **Firestore Database → Rules**. From `firestore.rules`, copy everything between `Contests: start of block` and `Contests: end of block`, and paste it just above the last two `}` lines of your published rules. Click **Publish**. Pasting only this block keeps your own email and join code as they are.
 
 **Run a contest**
-1. Log in as the instructor, open **Contests** and click **New contest**. Add questions by pasting LeetCode links or picking from the DSA sheet, and set marks for each.
-2. Send students the contest link. They join with their LeetCode username. Questions stay locked in the database until the start time.
+1. Log in as the instructor, open **Contests** and click **New contest**. Add questions by pasting LeetCode links or picking from the DSA sheet, and set marks for each. Choose who can join: everyone in a year, or only the students you select.
+2. Tell the students. Those who can join see a notice on every page of the website from the day before. To email them, click **Email them in Gmail** on the contest page: Gmail opens with the addresses and message filled in, and you press Send. They join with their LeetCode username. Questions stay locked in the database until the start time.
 3. When it ends, open the contest and click **Check submissions**. Do it the same day: LeetCode only shows a student's latest 20 accepted submissions.
 4. Download the marks as CSV (opens in Excel), save the report as a PDF, and click **Publish final results**.
 

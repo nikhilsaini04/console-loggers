@@ -425,11 +425,23 @@ table.data tr.me td{background:var(--accent-soft);font-weight:600}
 .contest-clock b{font:600 44px/1 var(--display);font-variant-numeric:lining-nums tabular-nums}
 .contest-join{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
 .contest-join .fl{flex:0 1 320px}
-.contest-form{max-width:900px}
+.contest-form{max-width:900px;grid-template-columns:minmax(0,1fr)}
 .contest-years{border:0;margin:0;padding:0;display:flex;gap:8px 22px;flex-wrap:wrap}
 .contest-years legend{font-size:15px;font-weight:600;padding:0;margin-bottom:6px}
+.contest-pick{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.contest-pick .toolrow input{flex:1 1 220px;min-width:0;width:auto}
+.pick-list{max-height:320px;overflow-y:auto;border:1px solid var(--line);border-radius:4px}
+.pick-list label{display:grid;grid-template-columns:18px minmax(0,1.4fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 12px;font-size:15px;cursor:pointer}
+.pick-list label + label{border-top:1px solid var(--line)}
+.pick-list label:hover{background:var(--surface-2)}
+.pick-list input,.contest-years input{accent-color:var(--green-2);width:18px;height:18px;margin:0}
+.pick-list p{padding:12px}
+.contest-notice{background:var(--accent-soft);font-size:15px;padding:10px 20px;display:grid;gap:6px}
+.contest-notice > div{display:flex;gap:4px 14px;justify-content:center;flex-wrap:wrap}
 .contest-add{display:flex;gap:10px}
+.contest-add input{min-width:0}
 .contest-add .btn{flex:none}
+@media (max-width:520px){.contest-form .row2{grid-template-columns:minmax(0,1fr)}.pick-list label{grid-template-columns:18px minmax(0,1fr) auto}.pick-list label .muted:last-child{display:none}}
 .contest-edit input,.contest-edit select{width:100%;min-height:40px;padding:7px 10px;border:1px solid #94a299;border-radius:4px;background:var(--bg);font-size:15px}
 .contest-edit td{vertical-align:top}
 .contest-edit td:nth-child(2){min-width:220px}
@@ -442,7 +454,7 @@ table.data .tag{white-space:nowrap}
 .report{border-top:3px solid var(--green)}
 .print-only{display:none}
 @media print{
-  .topbar,footer.site,.back-top,.demo-banner,.verify-banner,.no-print,.toast{display:none!important}
+  .topbar,footer.site,.back-top,.demo-banner,.verify-banner,.contest-notice,.no-print,.toast{display:none!important}
   .print-only{display:block}
   .report{border:0}
   .report .page-head,section.block{padding-block:14px}

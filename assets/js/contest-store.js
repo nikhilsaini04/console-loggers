@@ -1,6 +1,6 @@
 // Reads and writes for contests. store.js picks the Firebase or the demo version.
 //
-// contests/{id}                    title, note, years, startAt, endAt, questionCount, totalMarks, final
+// contests/{id}                    title, note, years, invited, startAt, endAt, questionCount, totalMarks, final
 // contests/{id}/private/questions  list: [{ slug, title, d, marks, topics }], unreadable for students before the start
 // contests/{id}/entries/{uid}      name, year, handle, claims, joinedAt
 // contests/{id}/public/standings   rows: [{ uid, name, year, handle, solves, ... }], checkedAt. Only the instructor writes it.
@@ -19,6 +19,8 @@ export function firebaseContests(db, F, getProfile) {
 
   return {
     async list() { return (await F.getDocs(F.collection(db, "contests"))).docs.map(read).sort(newestFirst); },
+    // Contests that haven't ended, for the notice shown on every page.
+    async current() { return (await F.getDocs(F.query(F.collection(db, "contests"), F.where("endAt", ">", F.Timestamp.now())))).docs.map(read); },
     async get(id) { const d = await F.getDoc(contestRef(id)); return d.exists() ? read(d) : null; },
     async questions(id) { const d = await F.getDoc(questionsRef(id)); return d.exists() ? d.data().list : []; },
     async save(id, contest, questions) {
@@ -56,6 +58,7 @@ export function demoContests(get, put, getUser) {
   const edit = (id, fn) => { const m = all(); if (!m[id]) return; fn(m[id]); put(KEY, m); };
   return {
     async list() { return Object.values(all()).map(x => x.contest).sort(newestFirst); },
+    async current() { return Object.values(all()).map(x => x.contest).filter(c => c.endAt > Date.now()); },
     async get(id) { return all()[id]?.contest || null; },
     async questions(id) {
       const x = all()[id];

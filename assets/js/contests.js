@@ -2,7 +2,7 @@
 import { mountLayout, esc } from "./layout.js";
 import { onUser, contests } from "./store.js";
 import { toast } from "./fx.js";
-import { DIFF, acceptedSubmissions, questionUrl, solvesInWindow, rank, minutes, studentTopics } from "./contest-core.js";
+import { DIFF, acceptedSubmissions, questionUrl, solvesInWindow, rank, minutes, studentTopics, canJoin } from "./contest-core.js";
 
 mountLayout();
 const $ = id => document.getElementById(id);
@@ -13,6 +13,7 @@ export const when = t => new Date(t).toLocaleString("en-IN", { weekday: "short",
 export const clock = t => new Date(t).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
 export const stateOf = c => Date.now() < c.startAt ? "upcoming" : Date.now() <= c.endAt ? "live" : "over";
 export const length = c => { const m = Math.round((c.endAt - c.startAt) / 60000), h = Math.floor(m / 60); return [h && `${h} hr`, m % 60 && `${m % 60} min`].filter(Boolean).join(" "); };
+export const audience = c => c.invited?.length ? `${c.invited.length} selected student${c.invited.length === 1 ? "" : "s"}` : c.years.join(", ");
 const left = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), d = Math.floor(s / 86400), p = n => String(n).padStart(2, "0"); return (d ? d + "d " : "") + `${p(Math.floor(s % 86400 / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}`; };
 
 let shownFor;
@@ -39,9 +40,9 @@ const signedOut = () => head("Timed coding tests for club members. You solve the
 
 /* ───────── List ───────── */
 async function list(u) {
-  const all = await (await contests()).list();
+  const all = (await (await contests()).list()).filter(c => u.isInstructor || canJoin(c, u.uid, u.year));
   const row = c => `<a class="sheet" href="contests.html?id=${esc(c.id)}"><h3>${esc(c.title)}</h3>
-    <p>${when(c.startAt)}, ${length(c)}<br>${c.years.map(esc).join(", ")}</p><span class="count">${c.questionCount} question${c.questionCount === 1 ? "" : "s"}<br>${c.totalMarks} marks</span></a>`;
+    <p>${when(c.startAt)}, ${length(c)}<br>${esc(audience(c))}</p><span class="count">${c.questionCount} question${c.questionCount === 1 ? "" : "s"}<br>${c.totalMarks} marks</span></a>`;
   const part = (title, list) => list.length ? `<section class="block"><h2>${title}</h2><div class="sheets">${list.map(row).join("")}</div></section>` : "";
   main.innerHTML = head(u.isInstructor ? "Set up a contest from LeetCode questions, then collect marks, ranks and a report." : "Solve the questions on LeetCode within the time. Your marks and rank show up here.")
     + (u.isInstructor ? `<div class="toolrow"><a class="btn btn-primary" href="contests.html?new">New contest</a></div>` : "")
@@ -54,8 +55,11 @@ async function room(u) {
   const db = await contests(), c = await db.get(id);
   if (!c) { main.innerHTML = `<div class="page-head"><h1>Contest not found</h1><p><a href="contests.html">See all contests</a></p></div>`; return; }
   document.title = c.title + " · The Console Loggers";
+  if (!canJoin(c, u.uid, u.year)) {
+    main.innerHTML = `<div class="page-head"><p><a href="contests.html">All contests</a></p><h1>${esc(c.title)}</h1></div><div class="alert warn">${c.invited?.length ? "Only students picked by the instructor can join this contest, and you aren't on the list. If that's a mistake, tell your instructor." : `This contest is for ${c.years.map(esc).join(" and ")} students.`}</div>`;
+    return;
+  }
   let entry = await db.myEntry(id), questions = [], standings = { rows: [], checkedAt: 0 }, state = stateOf(c), checking = false, message = null, lastCheck = 0;
-  const allowed = c.years.includes(u.year);
 
   main.innerHTML = `<div class="page-head"><p><a href="contests.html">All contests</a></p><h1>${esc(c.title)}</h1>
       <p class="lede">${when(c.startAt)} to ${clock(c.endAt)} · ${c.questionCount} question${c.questionCount === 1 ? "" : "s"} · ${c.totalMarks} marks</p>${c.note ? `<p class="contest-note">${esc(c.note)}</p>` : ""}</div>
@@ -78,7 +82,6 @@ async function room(u) {
   const drawMine = () => {
     if (!entry) {
       $("mine").innerHTML = state === "over" ? `<p class="empty">This contest has ended and you didn't join it.</p>`
-        : !allowed ? `<div class="alert warn">This contest is for ${c.years.map(esc).join(" and ")} students.</div>`
         : `<section class="block"><div class="sec-head"><h2>Join this contest</h2><p class="muted">Enter the LeetCode account you'll submit from. Check the spelling, because you can't change it after joining.</p></div>
           <form id="join" class="contest-join"><div class="fl"><label for="handle">LeetCode username</label><input id="handle" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(u.coding?.handles?.leetcode || "")}" required></div>
           <button class="btn btn-primary">Join contest</button></form><div id="joinMsg" role="status"></div></section>`;
