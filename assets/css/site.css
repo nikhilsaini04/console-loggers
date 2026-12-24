@@ -127,7 +127,11 @@ footer.site a{color:#fff}
 .years{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
 .years > div{border-top:3px solid var(--green);padding-top:14px;display:grid;gap:6px;align-content:start}
 .years p{color:var(--muted)}
+.years img{display:block;height:150px;width:auto;margin:10px 0 8px}
 @media (max-width:700px){.years{grid-template-columns:minmax(0,1fr);gap:28px}}
+
+.desk{background:var(--surface-2);overflow:hidden}
+.desk img{display:block;width:100%;height:clamp(170px,21vw,264px);object-fit:cover;object-position:50% 100%;padding-top:20px}
 
 /* List of practice sheets */
 .sheets{border-bottom:1px solid var(--line)}
@@ -147,6 +151,10 @@ footer.site a{color:#fff}
 
 /* ── Shared layout on inner pages ── */
 .page-head{padding-block:48px 24px;display:grid;gap:12px}
+.with-art{grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center}
+.with-art > div{display:grid;gap:12px}
+.with-art img{display:block;width:230px;height:auto}
+@media (max-width:700px){.with-art{grid-template-columns:minmax(0,1fr);gap:16px}.with-art img{width:150px;order:-1}}
 section.block{padding-block:44px;display:grid;gap:24px}
 section.block + section.block{border-top:1px solid var(--line)}
 .sec-head{display:grid;gap:8px;max-width:66ch}
