@@ -5,7 +5,7 @@ import { backToTop } from "./fx.js";
 
 const PAGES = [
   ["index.html", "Home"], ["dsa.html", "DSA sheet"], ["practice.html", "Practice"], ["tech.html", "Tech map"],
-  ["interview.html", "Interview guide"], ["dashboard.html", "Dashboard"]
+  ["interview.html", "Interview guide"], ["contests.html", "Contests"], ["dashboard.html", "Dashboard"]
 ];
 
 export function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }

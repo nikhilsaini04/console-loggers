@@ -1,6 +1,7 @@
 // Accounts and progress. Uses Firebase when config.js is filled in,
 // otherwise a browser-only demo store so the site can be previewed.
 import { FIREBASE_CONFIG, FIREBASE_READY, INSTRUCTOR_EMAILS } from "./config.js";
+import { firebaseContests, demoContests } from "./contest-store.js";
 
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const isInstructorEmail = e => !!e && INSTRUCTOR_EMAILS.map(x => x.toLowerCase()).includes(e.toLowerCase());
@@ -74,6 +75,7 @@ async function firebaseBackend() {
   });
 
   return {
+    contests: firebaseContests(db, F, () => profile),
     async signUp({ name, roll, year, email, password, joinCode }) {
       let cred;
       try { cred = await A.createUserWithEmailAndPassword(auth, email, password); } catch (e) { throw friendly(e); }
@@ -174,6 +176,7 @@ function demoBackend() {
   ];
 
   return {
+    contests: demoContests(get, put, () => current),
     async signUp({ name, roll, year, email, password, demoInstructor }) {
       const users = get(K.users, {});
       if (Object.values(users).some(u => u.email.toLowerCase() === email.toLowerCase())) throw new Error("An account with this email already exists. Log in instead.");
@@ -231,6 +234,8 @@ export async function checkVerified() { return (await be()).checkVerified(); }
 export async function demoVerify() { const b = await be(); if (b.demoVerify) return b.demoVerify(); }
 export async function listStudents() { return (await be()).listStudents(); }
 export async function leaderboard() { return (await be()).leaderboard(); }
+// Contest reads and writes; see contest-store.js.
+export async function contests() { return (await be()).contests; }
 // Save linked coding-platform accounts and their solved counts for the current user.
 export async function saveCoding(coding, total) {
   if (!current || current.needsVerify) return;

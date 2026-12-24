@@ -9,6 +9,7 @@ A static website for the NIU coding club. It runs on **GitHub Pages** (free host
 | Practice | `practice.html` | 38 tracked sheets: 13 languages, OS, DBMS, networks, cloud, Java stack, domains, aptitude (multiple choice), OOPs, HR and system design |
 | Tech Map | `tech.html` | Technologies by area, in learning order |
 | Interview Guide | `interview.html` | Rounds, techniques, body language, dress code, checklist |
+| Contests | `contests.html` | Timed contests on LeetCode questions, with marks, ranks, a CSV download and an analysis report |
 | Log in | `login.html` | Log in, create an account with the join code, reset password |
 | Dashboard | `dashboard.html` | Students see their own progress and the leaderboard. You see every student. |
 
@@ -108,3 +109,28 @@ Students link their usernames on the dashboard, and their solved counts show the
 Community APIs run on free hosting, so they can be slow on the first request or occasionally offline. When a lookup fails, the student can type their count, and it's labelled "Self-reported". You can check any count by opening the student's profile link.
 
 If you set up Firestore before this feature was added, paste the updated `firestore.rules` again and click **Publish**. The rules now allow the `coding` field.
+
+## Contests
+
+You set up a contest from LeetCode questions. Students solve and submit on LeetCode, and the website reads their accepted submissions to work out marks and ranks.
+
+**Turn it on (once).** In the Firebase console open **Firestore Database → Rules**. From `firestore.rules`, copy everything between `Contests: start of block` and `Contests: end of block`, and paste it just above the last two `}` lines of your published rules. Click **Publish**. Pasting only this block keeps your own email and join code as they are.
+
+**Run a contest**
+1. Log in as the instructor, open **Contests** and click **New contest**. Add questions by pasting LeetCode links or picking from the DSA sheet, and set marks for each.
+2. Send students the contest link. They join with their LeetCode username. Questions stay locked in the database until the start time.
+3. When it ends, open the contest and click **Check submissions**. Do it the same day: LeetCode only shows a student's latest 20 accepted submissions.
+4. Download the marks as CSV (opens in Excel), save the report as a PDF, and click **Publish final results**.
+
+**How marks work**
+- A question gives full marks if LeetCode accepted it between the start and end time, otherwise zero. LeetCode doesn't share how many test cases passed, so there are no part marks.
+- Equal marks are ranked by who got their last accepted answer earlier. Wrong attempts aren't counted.
+- Only your check gives marks. What a student's own page reports is shown to you as "reported" and carries no marks.
+- LeetCode shows which account solved a question, not who typed it. For a test that matters, hold it in a lab and make sure each student uses their own account.
+
+**Use your own checker for bigger contests.** The default checker is a free service run by volunteers. It allows about 60 checks an hour per internet connection, and everyone on the campus Wi-Fi may count as one connection. For more than a few students, use your own, which is free:
+1. Sign up at https://dash.cloudflare.com and create a **Worker**.
+2. Replace its code with `tools/leetcode-worker.js` and deploy it.
+3. Put the Worker's address in `LEETCODE_API` in `assets/js/config.js`.
+
+LeetCode has no official API, so either checker can stop working if LeetCode changes its site. If that happens, open a contest and click a question cell to enter a result by hand.
