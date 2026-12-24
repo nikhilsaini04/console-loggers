@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 170" fill="none" stroke="#0b3f2b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M34 86L104 28" stroke="#0b3f2b" stroke-width="3"/>
+<circle cx="69.0" cy="57.0" r="10" fill="#fff" stroke="none"/><text x="69.0" y="62.5" font-size="16" fill="#17211c" font-family="Zilla Slab, Rockwell, Georgia, serif" font-weight="600" stroke="none" text-anchor="middle">4</text>
+<path d="M34 86L104 142" stroke="#d9a93f" stroke-width="5"/>
+<circle cx="69.0" cy="114.0" r="10" fill="#fff" stroke="none"/><text x="69.0" y="119.5" font-size="16" fill="#17211c" font-family="Zilla Slab, Rockwell, Georgia, serif" font-weight="600" stroke="none" text-anchor="middle">2</text>
+<path d="M104 28L196 30" stroke="#0b3f2b" stroke-width="3"/>
+<circle cx="150.0" cy="29.0" r="10" fill="#fff" stroke="none"/><text x="150.0" y="34.5" font-size="16" fill="#17211c" font-family="Zilla Slab, Rockwell, Georgia, serif" font-weight="600" stroke="none" text-anchor="middle">5</text>
+<path d="M104 28L190 120" stroke="#0b3f2b" stroke-width="3"/>
+<circle cx="147.0" cy="74.0" r="10" fill="#fff" stroke="none"/><text x="147.0" y="79.5" font-size="16" fill="#17211c" font-family="Zilla Slab, Rockwell, Georgia, serif" font-weight="600" stroke="none" text-anchor="middle">6</text>
+<path d="M104 142L190 120" stroke="#d9a93f" stroke-width="5"/>
+<circle cx="147.0" cy="131.0" r="10" fill="#fff" stroke="none"/><text x="147.0" y="136.5" font-size="16" fill="#17211c" font-family="Zilla Slab, Rockwell, Georgia, serif" font-weight="600" stroke="none" text-anchor="middle">3</text>
+<path d="M190 120L266 80" stroke="#d9a93f" stroke-width="5"/>
+<circle cx="228.0" cy="100.0" r="10" fill="#fff" stroke="none"/><text x="228.0" y="105.5" font-size="16" fill="#17211c" font-family="Zilla Slab, Rockwell, Georgia, serif" font-weight="600" stroke="none" text-anchor="middle">1</text>
+<path d="M196 30L266 80" stroke="#0b3f2b" stroke-width="3"/>
+<circle cx="231.0" cy="55.0" r="10" fill="#fff" stroke="none"/><text x="231.0" y="60.5" font-size="16" fill="#17211c" font-family="Zilla Slab, Rockwell, Georgia, serif" font-weight="600" stroke="none" text-anchor="middle">2</text>
+<circle cx="34" cy="86" r="18" fill="#d9a93f"/><text x="34" y="92" font-size="18" fill="#17211c" font-family="Zilla Slab, Rockwell, Georgia, serif" font-weight="600" stroke="none" text-anchor="middle">A</text>
+<circle cx="104" cy="28" r="18" fill="#fff"/><text x="104" y="34" font-size="18" fill="#17211c" font-family="Zilla Slab, Rockwell, Georgia, serif" font-weight="600" stroke="none" text-anchor="middle">B</text>
+<circle cx="104" cy="142" r="18" fill="#d9a93f"/><text x="104" y="148" font-size="18" fill="#17211c" font-family="Zilla Slab, Rockwell, Georgia, serif" font-weight="600" stroke="none" text-anchor="middle">C</text>
+<circle cx="190" cy="120" r="18" fill="#d9a93f"/><text x="190" y="126" font-size="18" fill="#17211c" font-family="Zilla Slab, Rockwell, Georgia, serif" font-weight="600" stroke="none" text-anchor="middle">D</text>
+<circle cx="196" cy="30" r="18" fill="#fff"/><text x="196" y="36" font-size="18" fill="#17211c" font-family="Zilla Slab, Rockwell, Georgia, serif" font-weight="600" stroke="none" text-anchor="middle">E</text>
+<circle cx="266" cy="80" r="18" fill="#d9a93f"/><text x="266" y="86" font-size="18" fill="#17211c" font-family="Zilla Slab, Rockwell, Georgia, serif" font-weight="600" stroke="none" text-anchor="middle">F</text>
+</svg>
