@@ -15,6 +15,11 @@ export const INSTRUCTOR_EMAILS = ["nikhilsainiiimt@gmail.com"];
 // Shown on the sign-up form. The real check happens in the Firestore rules.
 export const JOIN_CODE_HINT = "Ask your instructor for the club join code.";
 
+// Where contests read accepted LeetCode submissions from. The default is a free service run by volunteers that
+// answers about 120 requests an hour per internet connection. For a bigger contest, deploy
+// tools/leetcode-worker.js to your own free Cloudflare account and put its address here (see README.md).
+export const LEETCODE_API = "https://alfa-leetcode-api.onrender.com";
+
 export const CLUB = {
   name: "The Console Loggers",
   university: "Noida International University",

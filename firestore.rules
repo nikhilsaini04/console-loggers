@@ -38,5 +38,51 @@ service cloud.firestore {
       allow write: if isOwner(uid) && verified() && exists(/databases/$(database)/documents/users/$(uid));
       allow delete: if isInstructor();
     }
+
+    // ── Contests: start of block ──
+    // The instructor creates contests and is the only one who can write marks.
+    function isMember() {
+      return verified() && (isInstructor() || exists(/databases/$(database)/documents/users/$(request.auth.uid)));
+    }
+    match /contests/{cid} {
+      function contest() { return get(/databases/$(database)/documents/contests/$(cid)).data; }
+      function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+      // "invited" lists the chosen students. When it's empty, everyone in the contest's years can join.
+      function mayJoin() {
+        return isMember() && profile().year in contest().years
+          && (contest().get('invited', []).size() == 0 || request.auth.uid in contest().invited);
+      }
+      allow read: if isMember();
+      allow write: if isInstructor();
+
+      // Only students who may join can read the questions, and not before the start time.
+      match /private/questions {
+        allow read: if isInstructor() || (mayJoin() && request.time >= contest().startAt);
+        allow write: if isInstructor();
+      }
+      // One document per student who joined. The LeetCode username can't be changed by the student after joining.
+      match /entries/{uid} {
+        allow read: if isInstructor() || (isOwner(uid) && verified());
+        allow create: if isOwner(uid) && mayJoin()
+          && request.resource.data.keys().hasOnly(['name', 'year', 'handle', 'claims', 'joinedAt'])
+          && request.resource.data.name == profile().name
+          && request.resource.data.year == profile().year
+          && request.resource.data.handle is string && request.resource.data.handle.matches('[A-Za-z0-9_.-]{1,40}')
+          && request.resource.data.claims == {}
+          && request.resource.data.joinedAt == request.time
+          && request.time < contest().endAt;
+        // "claims" is what the student's own page found. It is never used for marks.
+        allow update: if isOwner(uid) && verified()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claims'])
+          && request.resource.data.claims is map && request.resource.data.claims.size() <= 20
+          && request.time < contest().endAt + duration.value(30, 'm');
+        allow write: if isInstructor();
+      }
+      match /public/standings {
+        allow read: if isMember();
+        allow write: if isInstructor();
+      }
+    }
+    // ── Contests: end of block ──
   }
 }

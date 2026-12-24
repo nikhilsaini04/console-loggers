@@ -1,11 +1,12 @@
 // Shared header and footer for every page.
-import { onUser, signOut, mode } from "./store.js";
+import { onUser, signOut, mode, contests } from "./store.js";
+import { canJoin } from "./contest-core.js";
 import { CLUB } from "./config.js";
 import { backToTop } from "./fx.js";
 
 const PAGES = [
   ["index.html", "Home"], ["dsa.html", "DSA sheet"], ["practice.html", "Practice"], ["tech.html", "Tech map"],
-  ["interview.html", "Interview guide"], ["dashboard.html", "Dashboard"]
+  ["interview.html", "Interview guide"], ["contests.html", "Contests"], ["dashboard.html", "Dashboard"]
 ];
 
 export function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
@@ -63,8 +64,23 @@ export function mountLayout() {
     if (!u) { slot.innerHTML = cur === "login.html" ? "" : `<a class="btn btn-primary btn-sm" href="login.html">Log in</a>`; return; }
     slot.innerHTML = `<a class="avatar" href="dashboard.html" title="${esc(u.name)}">${esc(initials(u.name))}</a>
                       <button class="btn btn-ghost btn-sm" id="logoutBtn">Log out</button>`;
+    if (u.verified && !u.noProfile && !u.isInstructor && cur !== "contests.html" && cur !== "login.html") contestNotice(u, header);
     slot.querySelector("#logoutBtn").addEventListener("click", async () => { await signOut(); location.href = "index.html"; });
   });
+}
+
+// Tells students about a contest they can join that is on now or starts today or tomorrow.
+async function contestNotice(u, header) {
+  let list;
+  try { list = await (await contests()).current(); } catch (e) { return; }   // contest rules not published, or offline
+  document.getElementById("contestNotice")?.remove();
+  const day = t => new Date(t).setHours(0, 0, 0, 0), tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+  const mine = list.filter(c => canJoin(c, u.uid, u.year) && day(c.startAt) <= day(tomorrow)).sort((a, b) => a.startAt - b.startAt);
+  if (!mine.length) return;
+  const time = t => new Date(t).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+  const b = document.createElement("div"); b.id = "contestNotice"; b.className = "contest-notice"; b.setAttribute("role", "status");
+  b.innerHTML = mine.map(c => `<div><span>${c.startAt <= Date.now() ? "Contest on now, until " + time(c.endAt) : `Contest ${day(c.startAt) === day(Date.now()) ? "today" : "tomorrow"} at ${time(c.startAt)}`}: <b>${esc(c.title)}</b></span><a href="contests.html?id=${esc(c.id)}">Open contest</a></div>`).join("");
+  header.after(b);
 }
 
 export function svgStar() { return '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>'; }

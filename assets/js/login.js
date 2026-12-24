@@ -5,7 +5,7 @@ import { JOIN_CODE_HINT } from "./config.js";
 mountLayout();
 const $ = id => document.getElementById(id);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const next = (() => { const n = new URLSearchParams(location.search).get("next"); return n && /^[a-z]+\.html$/.test(n) ? n : "dashboard.html"; })();
+const next = (() => { const n = new URLSearchParams(location.search).get("next"); return n && /^[a-z]+\.html(\?id=[A-Za-z0-9]+)?$/.test(n) ? n : "dashboard.html"; })();
 
 $("codeHint").textContent = JOIN_CODE_HINT;
 if (mode === "demo") { $("codeField").hidden = true; $("suCode").required = false; $("demoInstrWrap").hidden = false; }
