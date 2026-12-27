@@ -23,12 +23,14 @@ async function call(path) {
   finally { clearTimeout(timer); }
 }
 
-// A user's latest accepted submissions: [{ slug, t }] with t in milliseconds.
-export async function acceptedSubmissions(handle) {
+// A user's latest submissions: [{ slug, t, accepted }] with t in milliseconds. The checker is asked for accepted ones
+// only, but each one's own status is read too, so nothing else can earn marks.
+export async function recentSubmissions(handle) {
   const d = await call(`/${encodeURIComponent(handle)}/acSubmission?limit=${RECENT_LIMIT}`);
   if (!Array.isArray(d?.submission)) throw fail("down", "The LeetCode checker isn't answering.");
   if (!d.submission.length) await explainEmpty(handle);
-  return d.submission.map(s => ({ slug: s.titleSlug, t: Number(s.timestamp) * 1000 })).filter(s => s.slug && s.t);
+  if (d.submission.some(s => !s.statusDisplay)) throw fail("down", "The LeetCode checker doesn't say whether submissions were accepted. If it's your own, deploy the latest tools/leetcode-worker.js.");
+  return d.submission.map(s => ({ slug: s.titleSlug, t: Number(s.timestamp) * 1000, accepted: s.statusDisplay === "Accepted" })).filter(s => s.slug && s.t);
 }
 
 // LeetCode returns the same empty list for a wrong username, a hidden profile and an account with nothing solved.
@@ -56,15 +58,25 @@ export const questionUrl = slug => `https://leetcode.com/problems/${encodeURICom
 // Keeps contest questions accepted inside the contest time. Returns { slug: earliest time }.
 export function solvesInWindow(subs, contest, questions) {
   const wanted = new Set(questions.map(q => q.slug)), out = {};
-  subs.forEach(({ slug, t }) => {
-    if (wanted.has(slug) && t >= contest.startAt && t <= contest.endAt && (!out[slug] || t < out[slug])) out[slug] = t;
+  subs.forEach(({ slug, t, accepted }) => {
+    if (accepted && wanted.has(slug) && t >= contest.startAt && t <= contest.endAt && (!out[slug] || t < out[slug])) out[slug] = t;
   });
   return out;
 }
 // If all 20 submissions LeetCode returned are newer than the start, earlier ones may have dropped off the list.
 export const mayBeCut = (subs, contest) => subs.length >= RECENT_LIMIT && Math.min(...subs.map(s => s.t)) > contest.startAt;
 
-// Solves found by an earlier check are kept, and the instructor's own corrections win over both.
+// Adds what this check found to what earlier checks found, keeping the earliest time. An earlier solve is dropped if
+// LeetCode's list goes back far enough to show it but has no accepted submission for it.
+export function updateSolves(old, subs, contest, questions) {
+  const from = subs.length >= RECENT_LIMIT ? Math.min(...subs.map(s => s.t)) : -Infinity, out = solvesInWindow(subs, contest, questions);
+  Object.entries(old).forEach(([slug, t]) => {
+    if (t < from || subs.some(s => s.accepted && s.slug === slug && s.t >= t)) out[slug] = Math.min(t, out[slug] || t);
+  });
+  return out;
+}
+
+// Solves from the instructor's checks count, and the instructor's own corrections win over them.
 export function finalSolves(row) {
   const out = { ...row.solves };
   Object.entries(row.fixes || {}).forEach(([slug, t]) => { if (t) out[slug] = t; else delete out[slug]; });

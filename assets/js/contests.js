@@ -2,7 +2,7 @@
 import { mountLayout, esc } from "./layout.js";
 import { onUser, contests } from "./store.js";
 import { toast } from "./fx.js";
-import { DIFF, acceptedSubmissions, questionUrl, solvesInWindow, rank, minutes, studentTopics, canJoin } from "./contest-core.js";
+import { DIFF, recentSubmissions, questionUrl, updateSolves, rank, minutes, studentTopics, canJoin } from "./contest-core.js";
 
 mountLayout();
 const $ = id => document.getElementById(id);
@@ -130,7 +130,7 @@ async function room(u) {
     const handle = $("handle").value.trim().replace(/^@/, ""), btn = e.target.querySelector("button"), msg = (kind, text) => { $("joinMsg").innerHTML = `<p class="alert ${kind}">${esc(text)}</p>`; };
     if (!/^[A-Za-z0-9_.-]{1,40}$/.test(handle)) return msg("err", "Enter only your username, not the profile link.");
     btn.disabled = true; btn.textContent = "Checking username…";
-    try { await acceptedSubmissions(handle); }
+    try { await recentSubmissions(handle); }
     catch (err) {
       if (err.kind === "nouser") { btn.disabled = false; btn.textContent = "Join contest"; return msg("err", err.message + " Check the spelling."); }
       hidden = err.kind === "hidden";
@@ -144,9 +144,9 @@ async function room(u) {
     if (Date.now() - lastCheck < 20000) { message = { kind: "warn", text: "You just checked. Wait a few seconds and try again." }; return drawMine(); }
     lastCheck = Date.now(); checking = true; message = null; drawMine();
     try {
-      const found = solvesInWindow(await acceptedSubmissions(entry.handle), c, questions), claims = { ...found, ...entry.claims };
-      const fresh = Object.keys(claims).length - Object.keys(entry.claims).length;
-      if (fresh) { await db.saveClaims(id, claims); entry.claims = claims; }
+      const old = entry.claims, claims = updateSolves(old, await recentSubmissions(entry.handle), c, questions);
+      const fresh = Object.keys(claims).filter(slug => !old[slug]).length;
+      if (fresh || Object.keys(old).some(slug => claims[slug] !== old[slug])) { await db.saveClaims(id, claims); entry.claims = claims; }
       message = fresh ? { kind: "ok", text: `Found ${fresh} new accepted submission${fresh === 1 ? "" : "s"}.` } : { kind: "warn", text: "Nothing new yet. LeetCode can take a minute to show an accepted submission." };
     } catch (e) {
       console.error(e);

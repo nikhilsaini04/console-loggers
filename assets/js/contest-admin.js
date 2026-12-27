@@ -5,7 +5,7 @@ import { LEETCODE_API, INSTRUCTOR_EMAILS } from "./config.js";
 import { toast } from "./fx.js";
 import { STEPS } from "./data-dsa.js";
 import { when, clock, stateOf, length, audience } from "./contests.js";
-import { DIFF, DEFAULT_MARKS, acceptedSubmissions, questionDetails, slugFrom, questionUrl, solvesInWindow, mayBeCut, rank, minutes, studentTopics, analyse, csv, canJoin } from "./contest-core.js";
+import { DIFF, DEFAULT_MARKS, recentSubmissions, questionDetails, slugFrom, questionUrl, updateSolves, mayBeCut, rank, minutes, studentTopics, analyse, csv, canJoin } from "./contest-core.js";
 
 const $ = id => document.getElementById(id);
 const YEARS = ["1st year", "2nd year", "3rd year"];
@@ -232,6 +232,10 @@ async function manage(c, questions) {
       }
       const slug = e.target.dataset.slug;
       if (slug) {
+        const q = questions.find(x => x.slug === slug), byHand = slug in (row.fixes || {}), found = row.solves[slug];
+        if (!confirm(byHand ? `Undo your change to "${q.title}" for ${row.name}? ${found ? `The check found an accepted submission, so it will get ${q.marks} marks.` : "The check found no accepted submission, so it will get no marks."}`
+          : found ? `Take away ${q.marks} marks from ${row.name} for "${q.title}"? LeetCode shows an accepted submission.`
+          : `Give ${row.name} ${q.marks} marks for "${q.title}" by hand? No accepted submission has been found by your check.`)) return;
         row.fixes = { ...row.fixes };
         if (slug in row.fixes) delete row.fixes[slug];
         else row.fixes[slug] = row.solves[slug] ? 0 : entries.find(x => x.uid === uid).claims[slug] || Math.min(Date.now(), c.endAt);
@@ -249,9 +253,8 @@ async function manage(c, questions) {
     const queue = (remaining.length ? remaining : [...standings.rows]).sort((a, b) => a.checkedAt - b.checkedAt), total = queue.length;
     const one = async row => {
       try {
-        const subs = await acceptedSubmissions(row.handle);
-        // Keep the earliest time: solving a question again must not cost a student their place.
-        Object.entries(solvesInWindow(subs, c, questions)).forEach(([slug, t]) => { row.solves[slug] = Math.min(t, row.solves[slug] || t); });
+        const subs = await recentSubmissions(row.handle);
+        row.solves = updateSolves(row.solves, subs, c, questions);
         row.issue = mayBeCut(subs, c) ? "cut" : ""; row.checkedAt = Date.now(); standings.checkedAt = Date.now(); done++;
       } catch (e) {
         if (e.kind === "limit") limited = true;
