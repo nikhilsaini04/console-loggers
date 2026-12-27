@@ -8,7 +8,7 @@
 const SITE = "https://nikhilsaini04.github.io";
 
 const ACCEPTED = `query ($username: String!, $limit: Int) {
-  recentAcSubmissionList(username: $username, limit: $limit) { title titleSlug timestamp }
+  recentAcSubmissionList(username: $username, limit: $limit) { title titleSlug timestamp statusDisplay }
 }`;
 const SOLVED = `query ($username: String!) {
   matchedUser(username: $username) { submitStats { acSubmissionNum { count } } }

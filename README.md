@@ -123,9 +123,9 @@ You set up a contest from LeetCode questions. Students solve and submit on LeetC
 4. Download the marks as CSV (opens in Excel), save the report as a PDF, and click **Publish final results**.
 
 **How marks work**
-- A question gives full marks if LeetCode accepted it between the start and end time, otherwise zero. LeetCode doesn't share how many test cases passed, so there are no part marks.
+- A question gives full marks if LeetCode accepted it between the start and end time, otherwise zero. The status of every submission is checked, so an attempt that wasn't accepted gives nothing. LeetCode doesn't share how many test cases passed, so there are no part marks.
 - Equal marks are ranked by who got their last accepted answer earlier. Wrong attempts aren't counted.
-- Only your check gives marks. What a student's own page reports is shown to you as "reported" and carries no marks.
+- Only your check gives marks, or you by hand: click a question cell and confirm. Marks changed by hand show a *. What a student's own page reports is shown to you as "reported" and carries no marks.
 - “Username not found” or “submissions hidden” next to a student means their marks can't be read. Correct the username with **Change**, or ask them to check their LeetCode privacy settings, then check again.
 - LeetCode shows which account solved a question, not who typed it. For a test that matters, hold it in a lab and make sure each student uses their own account.
 
