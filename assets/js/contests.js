@@ -2,7 +2,7 @@
 import { mountLayout, esc } from "./layout.js";
 import { onUser, contests } from "./store.js";
 import { toast } from "./fx.js";
-import { DIFF, recentSubmissions, questionUrl, updateSolves, rank, minutes, studentTopics, canJoin } from "./contest-core.js";
+import { DIFF, recentSubmissions, questionUrl, checkStudent, rank, minutes, studentTopics, canJoin } from "./contest-core.js";
 
 mountLayout();
 const $ = id => document.getElementById(id);
@@ -144,10 +144,10 @@ async function room(u) {
     if (Date.now() - lastCheck < 20000) { message = { kind: "warn", text: "You just checked. Wait a few seconds and try again." }; return drawMine(); }
     lastCheck = Date.now(); checking = true; message = null; drawMine();
     try {
-      const old = entry.claims, claims = updateSolves(old, await recentSubmissions(entry.handle), c, questions);
+      const old = entry.claims, { solves: claims, newest, outside } = await checkStudent(entry.handle, old, c, questions);
       const fresh = Object.keys(claims).filter(slug => !old[slug]).length;
       if (fresh || Object.keys(old).some(slug => claims[slug] !== old[slug])) { await db.saveClaims(id, claims); entry.claims = claims; }
-      message = fresh ? { kind: "ok", text: `Found ${fresh} new accepted submission${fresh === 1 ? "" : "s"}.` } : { kind: "warn", text: "Nothing new yet. LeetCode can take a minute to show an accepted submission." };
+      message = fresh ? { kind: "ok", text: `Found ${fresh} new accepted submission${fresh === 1 ? "" : "s"}.` } : { kind: "warn", text: `Nothing new yet. ${newest ? `The latest accepted submission LeetCode shows for "${entry.handle}" is ${newest.slug}, ${when(newest.t)}.` : `LeetCode shows no accepted submissions for "${entry.handle}".`} ${Object.keys(outside).length ? `Accepted outside the contest time, so not counted: ${Object.keys(outside).join(", ")}. Submit again during the contest.` : "If you've just had one accepted, wait a minute and check again. If you used another account, tell your instructor."}` };
     } catch (e) {
       console.error(e);
       message = { kind: "warn", text: e.kind === "hidden" ? HIDDEN : e.kind === "nouser" ? e.message + " Tell your instructor so they can correct it." : "The checker is busy right now. Your accepted submissions are safe on LeetCode, and your instructor's check will still count them." };
