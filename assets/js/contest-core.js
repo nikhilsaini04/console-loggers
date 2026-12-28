@@ -25,8 +25,8 @@ async function call(path) {
 
 // A user's latest submissions: [{ slug, t, accepted }] with t in milliseconds. The checker is asked for accepted ones
 // only, but each one's own status is read too, so nothing else can earn marks.
-export async function recentSubmissions(handle) {
-  const d = await call(`/${encodeURIComponent(handle)}/acSubmission?limit=${RECENT_LIMIT}`);
+export async function recentSubmissions(handle, list = "acSubmission") {
+  const d = await call(`/${encodeURIComponent(handle)}/${list}?limit=${RECENT_LIMIT}`);
   if (!Array.isArray(d?.submission)) throw fail("down", "The LeetCode checker isn't answering.");
   if (!d.submission.length) await explainEmpty(handle);
   if (d.submission.some(s => !s.statusDisplay)) throw fail("down", "The LeetCode checker doesn't say whether submissions were accepted. If it's your own, deploy the latest tools/leetcode-worker.js.");
@@ -74,6 +74,19 @@ export function updateSolves(old, subs, contest, questions) {
     if (t < from || subs.some(s => s.accepted && s.slug === slug && s.t >= t)) out[slug] = Math.min(t, out[slug] || t);
   });
   return out;
+}
+
+// Checks one student. Returns their solves, whether the list may be cut short, their latest accepted submission, and
+// contest questions accepted only outside the contest time, so the pages can say why something wasn't counted.
+export async function checkStudent(handle, old, contest, questions) {
+  const subs = await recentSubmissions(handle), solves = updateSolves(old, subs, contest, questions);
+  // The accepted list shows only the latest acceptance of each question. If a question was accepted again after the
+  // contest, the one made during it is hidden there, so look for it in the list of all submissions.
+  const again = subs.filter(s => s.accepted && s.t > contest.endAt && !solves[s.slug] && questions.some(q => q.slug === s.slug));
+  if (again.length) Object.assign(solves, solvesInWindow(await recentSubmissions(handle, "submission"), contest, again));
+  const accepted = subs.filter(s => s.accepted).sort((a, b) => b.t - a.t), outside = {};
+  questions.forEach(q => { const s = accepted.find(x => x.slug === q.slug); if (s && !solves[q.slug]) outside[q.slug] = s.t; });
+  return { solves, cut: mayBeCut(subs, contest), newest: accepted.length ? { slug: accepted[0].slug, t: accepted[0].t } : null, outside };
 }
 
 // Solves from the instructor's checks count, and the instructor's own corrections win over them.

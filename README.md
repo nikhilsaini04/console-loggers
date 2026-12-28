@@ -126,6 +126,7 @@ You set up a contest from LeetCode questions. Students solve and submit on LeetC
 - A question gives full marks if LeetCode accepted it between the start and end time, otherwise zero. The status of every submission is checked, so an attempt that wasn't accepted gives nothing. LeetCode doesn't share how many test cases passed, so there are no part marks.
 - Equal marks are ranked by who got their last accepted answer earlier. Wrong attempts aren't counted.
 - Only your check gives marks, or you by hand: click a question cell and confirm. Marks changed by hand show a *. What a student's own page reports is shown to you as "reported" and carries no marks.
+- Under each username you see the latest accepted submission LeetCode shows for that account. If it isn't the student's own work, the username is wrong. “Outside time” means the question was accepted before the start or after the end.
 - “Username not found” or “submissions hidden” next to a student means their marks can't be read. Correct the username with **Change**, or ask them to check their LeetCode privacy settings, then check again.
 - LeetCode shows which account solved a question, not who typed it. For a test that matters, hold it in a lab and make sure each student uses their own account.
 

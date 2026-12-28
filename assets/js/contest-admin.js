@@ -5,7 +5,7 @@ import { LEETCODE_API, INSTRUCTOR_EMAILS } from "./config.js";
 import { toast } from "./fx.js";
 import { STEPS } from "./data-dsa.js";
 import { when, clock, stateOf, length, audience } from "./contests.js";
-import { DIFF, DEFAULT_MARKS, recentSubmissions, questionDetails, slugFrom, questionUrl, updateSolves, mayBeCut, rank, minutes, studentTopics, analyse, csv, canJoin } from "./contest-core.js";
+import { DIFF, DEFAULT_MARKS, checkStudent, questionDetails, slugFrom, questionUrl, rank, minutes, studentTopics, analyse, csv, canJoin } from "./contest-core.js";
 
 const $ = id => document.getElementById(id);
 const YEARS = ["1st year", "2nd year", "3rd year"];
@@ -197,14 +197,16 @@ async function manage(c, questions) {
       ${SHARED_CHECKER && rows.length > 50 ? `<div class="alert warn">The free checker allows about 120 requests an hour, shared by everyone on the same Wi-Fi. For this many, set up your own checker. The README has the steps.</div>` : ""}
       ${rows.length ? `<div class="table-wrap"><table class="data"><thead><tr><th>Rank</th><th>Name</th><th>Roll no.</th><th>Year</th><th>LeetCode</th>${questions.map((q, i) => `<th title="${esc(q.title)}">Q${i + 1} (${q.marks})</th>`).join("")}<th>Marks</th></tr></thead><tbody>
         ${rows.map(r => { const claims = entries.find(e => e.uid === r.uid)?.claims || {};
-          return `<tr data-uid="${esc(r.uid)}"><td>${r.solved ? r.rank : "—"}</td><td>${esc(r.name)}${issueTag(r)}</td><td>${esc(profile(r.uid).roll)}</td><td>${esc(r.year)}</td><td>${handleCell(r, twice(r.handle))}</td>
+          return `<tr data-uid="${esc(r.uid)}"><td>${r.solved ? r.rank : "—"}</td><td>${esc(r.name)}${issueTag(r)}</td><td>${esc(profile(r.uid).roll)}</td><td>${esc(r.year)}</td><td>${handleCell(r, twice(r.handle))}${newestSeen(r)}</td>
             ${questions.map((q, i) => { const t = r.final[q.slug], fixed = q.slug in (r.fixes || {});
-              return `<td><button class="linkbtn mark-cell" data-slug="${esc(q.slug)}"${running ? " disabled" : ""} aria-label="Question ${i + 1} for ${esc(r.name)}: ${t ? "solved" : "not solved"}. Change">${t ? minutes(t, c) + " min" : claims[q.slug] ? "reported" : "—"}${fixed ? "*" : ""}</button></td>`; }).join("")}<td><b>${r.marks}</b></td></tr>`; }).join("")}</tbody></table></div>
-      <p class="fine">Times are minutes from the start. Equal marks are ranked by who finished earlier. Click a question cell to give or take away its marks yourself; those are marked with *. “Reported” means the student's own page found it but your check hasn't yet, so it carries no marks.</p>` : ""}</section>
+              return `<td><button class="linkbtn mark-cell" data-slug="${esc(q.slug)}"${running ? " disabled" : ""} aria-label="Question ${i + 1} for ${esc(r.name)}: ${t ? "solved" : "not solved"}. Change">${t ? minutes(t, c) + " min" : r.outside?.[q.slug] ? "outside time" : claims[q.slug] ? "reported" : "—"}${fixed ? "*" : ""}</button></td>`; }).join("")}<td><b>${r.marks}</b></td></tr>`; }).join("")}</tbody></table></div>
+      <p class="fine">Times are minutes from the start. Equal marks are ranked by who finished earlier. Click a question cell to give or take away its marks yourself; those are marked with *. “Reported” means the student's own page found it but your check hasn't yet, so it carries no marks. “Outside time” means LeetCode accepted it, but before the start or after the end.</p>` : ""}</section>
       ${rows.length ? report(rows) : questionList()}`;
     wire();
   }
   const issueTag = r => ({ nouser: '<span class="tag-unv">username not found</span>', hidden: '<span class="tag-unv" title="This account has solved questions, but LeetCode isn\'t showing its recent submissions">submissions hidden</span>', cut: '<span class="tag-unv" title="This student has 20 or more newer accepted submissions, so LeetCode may be hiding earlier ones">may be incomplete</span>' })[r.issue] || (r.checkedAt ? "" : '<span class="tag-unv">not checked</span>');
+  // What the last check saw on LeetCode, so an empty row can be explained.
+  const newestSeen = r => !r.checkedAt || r.newest === undefined || r.issue === "nouser" || r.issue === "hidden" ? "" : `<br><span class="fine">${r.newest ? `Latest accepted: ${esc(r.newest.slug)}, ${when(r.newest.t)}` : "No accepted submissions on this account"}</span>`;
   const handleCell = (r, twice) => `<a href="https://leetcode.com/u/${encodeURIComponent(r.handle)}/" target="_blank" rel="noopener">${esc(r.handle)}</a> <button class="linkbtn fine" data-handle${running ? " disabled" : ""}>Change</button>${twice ? '<span class="tag-unv">used twice</span>' : ""}`;
   const questionList = () => `<section class="block"><h2>Questions</h2><div class="table-wrap"><table class="data"><thead><tr><th>#</th><th>Question</th><th>Level</th><th>Topics</th><th>Marks</th></tr></thead><tbody>
     ${questions.map((q, i) => `<tr><td>${i + 1}</td><td><a href="${questionUrl(q.slug)}" target="_blank" rel="noopener">${esc(q.title)}</a></td><td><span class="pill ${q.d}">${DIFF[q.d]}</span></td><td>${esc(q.topics.join(", "))}</td><td>${q.marks}</td></tr>`).join("")}</tbody></table></div></section>`;
@@ -253,12 +255,11 @@ async function manage(c, questions) {
     const queue = (remaining.length ? remaining : [...standings.rows]).sort((a, b) => a.checkedAt - b.checkedAt), total = queue.length;
     const one = async row => {
       try {
-        const subs = await recentSubmissions(row.handle);
-        row.solves = updateSolves(row.solves, subs, c, questions);
-        row.issue = mayBeCut(subs, c) ? "cut" : ""; row.checkedAt = Date.now(); standings.checkedAt = Date.now(); done++;
+        const { solves, cut, newest, outside } = await checkStudent(row.handle, row.solves, c, questions);
+        Object.assign(row, { solves, newest, outside, issue: cut ? "cut" : "" }); row.checkedAt = Date.now(); standings.checkedAt = Date.now(); done++;
       } catch (e) {
         if (e.kind === "limit") limited = true;
-        else if (e.kind === "nouser" || e.kind === "hidden") { row.issue = e.kind; row.checkedAt = Date.now(); standings.checkedAt = Date.now(); done++; }
+        else if (e.kind === "nouser" || e.kind === "hidden") { Object.assign(row, { issue: e.kind, newest: null, outside: {} }); row.checkedAt = Date.now(); standings.checkedAt = Date.now(); done++; }
         else { down++; console.error(e); }
       }
       if ($("status")) $("status").textContent = `Checked ${done} of ${total}`;
